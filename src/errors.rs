@@ -38,6 +38,33 @@ pub fn credits_remaining(headers: &reqwest::header::HeaderMap) -> Option<i64> {
         .ok()
 }
 
+fn credit_pool(body: Option<serde_json::Value>) -> String {
+    body.and_then(|v| v.get("pool").and_then(|p| p.as_str()).map(String::from))
+        .unwrap_or_default()
+}
+
+fn scope_message(body: Option<serde_json::Value>) -> String {
+    body.and_then(|v| v.get("error").and_then(|e| e.as_str()).map(String::from))
+        .unwrap_or_else(|| "forbidden".to_string())
+}
+
+#[cfg(feature = "stream")]
+pub(crate) fn api_error_text(body: &[u8]) -> Option<String> {
+    let value: serde_json::Value = serde_json::from_slice(body).ok()?;
+    let text = value.get("error")?.as_str()?;
+    (!text.is_empty()).then(|| text.to_string())
+}
+
+#[cfg(feature = "stream")]
+pub(crate) fn error_for_status(status: u16, body: &[u8]) -> Error {
+    match status {
+        402 => Error::CreditExhausted { pool: credit_pool(serde_json::from_slice(body).ok()) },
+        429 => Error::RateLimited { retry_after: None },
+        403 => Error::MissingScope { message: scope_message(serde_json::from_slice(body).ok()) },
+        _ => Error::Api { status, body: String::from_utf8_lossy(body).into_owned() },
+    }
+}
+
 /// Map a non-2xx [`reqwest::Response`] to a typed [`Error`]; returns the
 /// response unchanged on 2xx so it composes in a `?` chain. Consumes the
 /// body on error.
@@ -48,12 +75,7 @@ pub async fn map_response(response: reqwest::Response) -> Result<reqwest::Respon
     }
     match status.as_u16() {
         402 => {
-            let pool = response
-                .json::<serde_json::Value>()
-                .await
-                .ok()
-                .and_then(|v| v.get("pool").and_then(|p| p.as_str()).map(String::from))
-                .unwrap_or_default();
+            let pool = credit_pool(response.json::<serde_json::Value>().await.ok());
             Err(Error::CreditExhausted { pool })
         }
         429 => {
@@ -66,12 +88,7 @@ pub async fn map_response(response: reqwest::Response) -> Result<reqwest::Respon
             Err(Error::RateLimited { retry_after })
         }
         403 => {
-            let message = response
-                .json::<serde_json::Value>()
-                .await
-                .ok()
-                .and_then(|v| v.get("error").and_then(|e| e.as_str()).map(String::from))
-                .unwrap_or_else(|| "forbidden".to_string());
+            let message = scope_message(response.json::<serde_json::Value>().await.ok());
             Err(Error::MissingScope { message })
         }
         _ => {

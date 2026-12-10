@@ -823,6 +823,63 @@
         "operationId": "getCashbackSummary"
       }
     },
+    "/api/datastream/usage": {
+      "get": {
+        "description": "The calling account's Datastream usage in the current UTC month: each room class's bytes, weighted bytes and multiplier in force now, their weighted total, the month's debited and shadow credits, the plan's monthly data cap and what is left of it, the metering mode, and the streams open now against the plan's cap. Read with a session or an api token carrying the stream:read scope, for the caller's own account only. Costs no credits.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/pulsight_internal_core_ports_input.DatastreamUsage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-token": []
+          }
+        ],
+        "summary": "Get Datastream usage",
+        "tags": [
+          "Datastream"
+        ],
+        "operationId": "getDatastreamUsage"
+      }
+    },
     "/api/health": {
       "get": {
         "description": "Evaluates the connectivity of backing services and returns a system status overview.",
@@ -2178,7 +2235,7 @@
     },
     "/api/mints/{pubkey}/markets": {
       "get": {
-        "description": "Returns per-(pool, dex) rollup with SOL-volume share (0..1) for a single mint over the requested window. `window=all` lists every market the mint ever traded on — use it to resolve markets for tokens with no recent activity. At most one pool carries `is_default: true` (window-independent): the mint's default market, the same pool an unpinned `/api/ohlcv` chart resolves to. An idle default market may be absent from short-window listings, so resolve defaults from `window=all`. Every row carries the `tax` a trade of the mint pays on that pool (its swap fee plus the mint's transfer fee); `min_tax`/`max_tax` filter on it, and `sol_volume_share` stays a share of every market's volume.",
+        "description": "Returns per-(pool, dex) rollup with SOL-volume share (0..1) for a single mint over the requested window. `window=all` lists every market the mint ever traded on — use it to resolve markets for tokens with no recent activity. At most one pool carries `is_default: true` (window-independent): the mint's default market, the same pool an unpinned `/api/ohlcv` chart resolves to, whose address `X-Default-Pool` carries whether or not it is on the page. A window shorter than `all` lists only the markets that traded in it unless `include_idle` is set. Every row carries the `tax` a trade of the mint pays on that pool (its swap fee plus the mint's transfer fee). `q`, `pool` and `min_tax`/`max_tax` filter every market of the window before `sort` ranks them and `limit`/`offset` page them; `X-Total-Count` is the number of markets the filters keep, and `sol_volume_share` stays a share of every market's volume. Without `limit` the response holds every market the filters keep.",
         "parameters": [
           {
             "description": "Mint pubkey",
@@ -2195,6 +2252,77 @@
             "name": "window",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "description": "With a window shorter than all, also list every market that did not trade in it, with zero swaps and volume; ties on the sort key rank by lifetime volume",
+            "in": "query",
+            "name": "include_idle",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Rank by SOL volume (also the share's order), swap count, latest swap, tax (its known part; a pool whose swap fee is unknown ranks last either way) or market (venue, then the pair's other token). Default volume.",
+            "in": "query",
+            "name": "sort",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "volume",
+                "swaps",
+                "last",
+                "tax",
+                "market"
+              ]
+            }
+          },
+          {
+            "description": "Sort direction; default desc, asc for market",
+            "in": "query",
+            "name": "order",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "description": "Page size, 1 to 500; every market when omitted",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Markets to skip before the page",
+            "in": "query",
+            "name": "offset",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Search, at most 64 characters: every word must appear in the venue, the pair (either way round), the pool address or the other token's mint, ignoring case, spaces and punctuation",
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Keep only these pools, at most 100",
+            "in": "query",
+            "name": "pool",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
             }
           },
           {
@@ -2217,6 +2345,20 @@
         "responses": {
           "200": {
             "description": "OK",
+            "headers": {
+              "X-Default-Pool": {
+                "description": "The mint's default market, absent when it has none",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Total-Count": {
+                "description": "Markets the filters keep, before paging",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -3556,6 +3698,26 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -3850,6 +4012,16 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -4034,7 +4206,7 @@
     },
     "/api/swaps": {
       "get": {
-        "description": "Returns the ledger's trade rows filtered by `mint` and/or one-or-more `trader` params (AND-combined; at least one required). `trader` may be repeated (trader=a&trader=b) or comma-separated. `pool` narrows to one or more markets by the trade's primary pool and accepts the same repeated/comma-separated forms, OR-combined — pass the whole set when a token's market spans several pools (a graduated token's bonding curve plus the pool it migrated to). Every money field is a `{sol, usd}` pair fixed at execution (lamports and micro-USD; null = unpriced). A quote-registry mint (SOL or a registered dollar) lists the legs whose base it is, keyed by the leg, with no realized PnL. All time params are optional; with none supplied the latest rows are returned regardless of age. Supports RFC3339 from/to, Unix epoch from_ts/to_ts, and cursor-based before_ts (returns the latest rows strictly older than the cursor — no lower bound, so pagination crosses activity gaps). A page never ends inside a second: when `limit` falls inside a second, the page stops before it and the next page returns it whole, so a page can hold fewer than `limit` rows while older rows remain, and a page that is a single second returns that whole second, up to 5000 rows. Page by passing the oldest returned row's second (`floor(ts_ms / 1000)`) as before_ts until a page comes back empty; no row is skipped or repeated.",
+        "description": "Returns the ledger's trade rows filtered by `mint` and/or one-or-more `trader` params (AND-combined; at least one required). `trader` may be repeated (trader=a&trader=b) or comma-separated. `pool` narrows to one or more markets by the trade's primary pool and accepts the same repeated/comma-separated forms, OR-combined — pass the whole set when a token's market spans several pools (a graduated token's bonding curve plus the pool it migrated to). Every money field is a `{sol, usd}` pair fixed at execution (lamports and micro-USD); each figure is null only when the row is flagged unpriced in that currency and the figure is 0, so a row flagged unpriced still states the fees and costs it paid. A quote-registry mint (SOL or a registered dollar) lists the legs whose base it is, keyed by the leg, with no realized PnL. All time params are optional; with none supplied the latest rows are returned regardless of age. Supports RFC3339 from/to, Unix epoch from_ts/to_ts, and cursor-based before_ts (returns the latest rows strictly older than the cursor — no lower bound, so pagination crosses activity gaps). A page never ends inside a second: when `limit` falls inside a second, the page stops before it and the next page returns it whole, so a page can hold fewer than `limit` rows while older rows remain, and a page that is a single second returns that whole second, up to 5000 rows. Page by passing the oldest returned row's second (`floor(ts_ms / 1000)`) as before_ts until a page comes back empty; no row is skipped or repeated.",
         "parameters": [
           {
             "description": "Mint pubkey (optional; combinable with trader)",
@@ -5651,6 +5823,53 @@
           "Cashback"
         ],
         "operationId": "getTradersByWalletAddressCashbackClaims"
+      }
+    },
+    "/api/traders/{walletAddress}/copy-relations": {
+      "get": {
+        "parameters": [
+          {
+            "description": "Wallet address",
+            "in": "path",
+            "name": "walletAddress",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/pulsight_internal_core_domain_aggregator.TraderCopyRelations"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-token": []
+          }
+        ],
+        "summary": "Copy-trading relations of a wallet",
+        "tags": [
+          "Traders"
+        ],
+        "operationId": "getTradersByWalletAddressCopyRelations"
       }
     },
     "/api/traders/{walletAddress}/created-tokens": {
@@ -7473,6 +7692,14 @@
       },
       "pulsight_internal_core_domain_aggregator.BondingCurveState": {
         "properties": {
+          "complete": {
+            "description": "The curve's condition is met: its program latched it, a price-target pool\nreached its target, or a graduation out of this curve is on file. It never\nreturns to false.",
+            "type": "boolean"
+          },
+          "done": {
+            "description": "How far the curve has gone, in its measure (decimal string): the tokens\nsold, the quote held, or the sqrt price's rise above the pool's opening\none, 0 below it. null when no event of the curve stated it.",
+            "type": "string"
+          },
           "graduated": {
             "description": "True iff a graduation is on file for this mint.",
             "type": "boolean"
@@ -7482,15 +7709,32 @@
             "type": "string"
           },
           "launchpad": {
-            "description": "Launchpad slug — pumpfun_amm | raydium_launchpad | meteora_dbc.",
+            "description": "Curve venue slug — pumpfun_amm | raydium_launchpad | meteora_dbc | meteora_dlmm_pro.",
+            "type": "string"
+          },
+          "measure": {
+            "description": "The quantity done and target count: the base token's raw units for\nbase_sold, the quote token's for quote_reserve, the pool's Q64.64 sqrt\nprice for price_target.",
+            "enum": [
+              "base_sold",
+              "quote_reserve",
+              "price_target"
+            ],
+            "type": "string"
+          },
+          "pool": {
+            "description": "The curve's pool address, the value a Datastream curve frame carries in\npool: this is the curve a frame reports when the two are equal. null when\nthe address cannot be resolved, as for a graduation with no curve on file.",
             "type": "string"
           },
           "progress_pct": {
-            "description": "Curve progress 0..=100. nil for Raydium Launchpad / Meteora DBC\n(per-pool config not persisted); always set for PumpFun.",
+            "description": "How far the curve is toward completion, 0–100: the tokens sold over the\nsale allocation on a base_sold curve, the quote raised over the migration\nthreshold on a quote_reserve one, the sqrt price's rise above the pool's\nopening one over the rise its price-target phase requires on a\nprice_target one, as min(done ÷ target, 1) × 100, and 100 once complete.\nnull when it is unknown, never 0.",
             "type": "number"
           },
+          "target": {
+            "description": "The quantity at which the curve completes, in its measure (decimal\nstring): the sale allocation, the migration threshold, or the rise of the\nsqrt price the pool's price-target phase requires, the opening sqrt price\n× (target_increase_bps − 10 000) ÷ 10 000. null when no event of the\ncurve stated it.",
+            "type": "string"
+          },
           "virtual_sol_lamports": {
-            "description": "Latest observed quote reserve of the launchpad curve, in lamports. 0\nfor a graduation with no curve trade on file.",
+            "description": "Latest observed quote reserve of a pump.fun, LaunchLab or DBC curve, in\nlamports. 0 on a DLMM Pro pool and for a graduation with no curve trade on file.",
             "type": "integer"
           },
           "virtual_token": {
@@ -7854,6 +8098,35 @@
               "$ref": "#/components/schemas/pulsight_internal_core_domain_aggregator.HolderEntry"
             },
             "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_aggregator.CopyRelation": {
+        "properties": {
+          "avg_lag_slots": {
+            "description": "AvgLagSlots is the copier's mean delay behind the leader, in slots\n(0 = the same slot).",
+            "type": "number"
+          },
+          "days_seen": {
+            "description": "DaysSeen is the number of days of the window the relation was seen on.",
+            "type": "integer"
+          },
+          "reverse_tokens": {
+            "description": "ReverseTokens is the same count in the other direction, at most a\nquarter of Tokens.",
+            "type": "integer"
+          },
+          "same_slot_share": {
+            "description": "SameSlotShare is the share of Tokens bought in the leader's own slot,\n0..1.",
+            "type": "number"
+          },
+          "tokens": {
+            "description": "Tokens is the number of tokens the copier bought within 25 slots after\nthe leader over the window.",
+            "type": "integer"
+          },
+          "wallet": {
+            "description": "Wallet is the other wallet of the relation.",
+            "type": "string"
           }
         },
         "type": "object"
@@ -8627,12 +8900,24 @@
           "name": {
             "type": "string"
           },
+          "price_basis_pool": {
+            "description": "PriceBasisPool is the pool behind PriceUsd, MarketCapUsd and the\nwindows' pool depth: the mint's reference pool, which a live leg has to\ntrade on to move them. nil when the mint has no priced reference pool.",
+            "type": "string"
+          },
           "price_sparkline": {
-            "description": "PriceSparkline is the mint's last-24h price shape: the USD closes of\nits dominant pool at 15-minute buckets, oldest→newest, at most\npriceSparklineMaxPoints values rounded to 6 significant digits. Only\nbuckets that traded appear. It is a SHAPE (the client normalises to\nits own min/max), not a price read. Omitted below 2 points.",
+            "description": "PriceSparkline is the mint's recent price shape in USD per whole token,\noldest→newest, rounded to 6 significant digits: a SHAPE the client\nnormalises to its own min/max, not a price read. On the listing each\nvalue is the mint's close at the end of one bucket of the regular grid\nPriceSparklineGrid describes — the stamped USD price of its latest\npriced trade on any of its pools, the rule the windows' price change\ncloses on — over the last 96 buckets or since its first traded bucket,\nan outlier or a bucket with no trade carrying the previous close; on\nthe token page, the default market's closes of every traded minute of\nthe last 24h, at most 96. Omitted below 2 points.",
             "items": {
               "type": "number"
             },
             "type": "array"
+          },
+          "price_sparkline_grid": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_aggregator.PriceSparklineGrid"
+              }
+            ],
+            "description": "PriceSparklineGrid places the listing's PriceSparkline in time. nil on\nthe token page and wherever PriceSparkline is omitted."
           },
           "price_usd": {
             "description": "PriceUsd is the stored latest price per WHOLE token in USD (the\nreference pool's per-raw-unit stamp scaled by the mint's decimals);\nnil when the mint has no priced reference pool or unknown decimals.",
@@ -8648,6 +8933,10 @@
           "sell_count": {
             "type": "integer"
           },
+          "short_windows_through": {
+            "description": "ShortWindowsThrough is, on the listing, the newest second of the mint's\ntrades its 1m, 5m and 1h windows count, read with them: a trade of a\nlater second is not in those windows. nil on the detail page.",
+            "type": "string"
+          },
           "stats": {
             "allOf": [
               {
@@ -8661,7 +8950,7 @@
             "type": "string"
           },
           "swap_count": {
-            "description": "Activity counts. On the listing they count the `?hours` gate the page\nwas filtered on, off the board row's gate counters; on the detail page\nSwapCount, BuyCount and SellCount are lifetime and TraderCount is 0.\nMarketsCount is the number of pools the mint trades in.",
+            "description": "Activity counts. On the listing they count the `?hours` gate the page\nwas filtered on, off the board row's gate counters; on the detail page\nSwapCount, BuyCount and SellCount are lifetime and TraderCount is 0.\nMarketsCount is the number of pools the mint trades in. LastTradeTS is\nthe mint's newest trade the row counts: on the listing, its board\ngeneration's, which the counts, the 24h window, TotalFeesSol and the\nprice fields include and a later trade is not in.",
             "type": "integer"
           },
           "symbol": {
@@ -8875,6 +9164,10 @@
           "net_buy_usd": {
             "type": "integer"
           },
+          "open_price_usd": {
+            "description": "OpenPriceUsd is the window's opening price in USD per whole token, the\nopen PriceChangePct is measured from; the listing fills it, nil\nelsewhere and when the window has no priced leg.",
+            "type": "number"
+          },
           "pool_sol": {
             "description": "The reference pool's latest quote-side depth, in lamports.",
             "type": "integer"
@@ -8898,6 +9191,14 @@
           },
           "swap_count": {
             "type": "integer"
+          },
+          "tail": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_aggregator.MintWindowTail"
+              }
+            ],
+            "description": "Tail is, on the listing's 1m, 5m and 1h windows, the window's oldest\nbuckets: the trades that leave it first as it slides, which a client\nadding later trades to the window removes as they age out. nil on every\nother window and surface."
           },
           "total_fees_sol": {
             "description": "Total network fees paid trading the mint in the window, in lamports:\ntx fees (base + priority) plus MEV tips over its trades.",
@@ -8943,12 +9244,74 @@
         },
         "type": "object"
       },
+      "pulsight_internal_core_domain_aggregator.MintWindowTail": {
+        "properties": {
+          "buckets": {
+            "description": "Buckets are the window's buckets with a trade that start before Until,\noldest first.",
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_aggregator.MintWindowTailBucket"
+            },
+            "type": "array"
+          },
+          "next_open_usd": {
+            "description": "NextOpenUsd is the opening price in USD per whole token of the window's\nfirst priced bucket starting at or after Until: the window's open once\nevery priced bucket of Buckets has left it. Omitted when no trade of the\nwindow from Until on is priced.",
+            "type": "number"
+          },
+          "step_secs": {
+            "description": "StepSecs is the width of one bucket in seconds: 1 on the 1m window, 60\non the 5m and 1h windows, which sum whole minutes.",
+            "type": "integer"
+          },
+          "until": {
+            "description": "Until is the first second Buckets do not cover: every bucket of the\nwindow that starts before it is in Buckets, and the next one starts at\nor after it.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_aggregator.MintWindowTailBucket": {
+        "properties": {
+          "open_usd": {
+            "description": "OpenUsd is the price in USD per whole token of the bucket's first priced\ntrade, the window's open while the bucket is its oldest priced one.\nOmitted when no trade of the bucket is priced.",
+            "type": "number"
+          },
+          "s": {
+            "description": "S is the bucket's first second, in unix seconds.",
+            "type": "integer"
+          },
+          "volume_sol": {
+            "description": "VolumeSol is the bucket's traded volume in lamports.",
+            "type": "integer"
+          },
+          "volume_usd": {
+            "description": "VolumeUsd is the bucket's traded volume in micro-USD, the stored twin of\nVolumeSol.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
       "pulsight_internal_core_domain_aggregator.Money": {
         "properties": {
           "sol": {
             "type": "integer"
           },
           "usd": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_aggregator.PriceSparklineGrid": {
+        "properties": {
+          "as_of": {
+            "description": "AsOf is when the closes were read: a trade after it is not in them.",
+            "type": "string"
+          },
+          "last_bucket": {
+            "description": "LastBucket is the start of the newest bucket, the one holding AsOf.",
+            "type": "string"
+          },
+          "step_secs": {
+            "description": "StepSecs is the width of one bucket in seconds, the narrowest of 1, 5,\n15, 30, 60, 300 and 900 whose 96 buckets cover the mint's age.",
             "type": "integer"
           }
         },
@@ -10218,6 +10581,53 @@
         },
         "type": "object"
       },
+      "pulsight_internal_core_domain_aggregator.TraderCopyRelations": {
+        "properties": {
+          "available": {
+            "description": "Available is false while the ledger does not serve copy relations:\nevery count then reads 0 and both lists are empty.",
+            "type": "boolean"
+          },
+          "copied_by": {
+            "description": "CopiedBy lists the wallets that copy this one, most tokens first, at\nmost CopiedByCount and 10 rows.",
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_aggregator.CopyRelation"
+            },
+            "type": "array"
+          },
+          "copied_by_count": {
+            "description": "CopiedByCount is the number of wallets that copy this one.",
+            "type": "integer"
+          },
+          "copied_tokens": {
+            "description": "CopiedTokens is the number of tokens this wallet bought right after a\nwallet it copies, summed over those wallets.",
+            "type": "integer"
+          },
+          "copies": {
+            "description": "Copies lists the wallets this one copies, most tokens first, at most\nCopiesCount and 10 rows.",
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_aggregator.CopyRelation"
+            },
+            "type": "array"
+          },
+          "copies_count": {
+            "description": "CopiesCount is the number of wallets this one copies.",
+            "type": "integer"
+          },
+          "mature_tokens": {
+            "description": "MatureTokens is the number of distinct mature tokens this wallet\nbought over the window: the denominator of its copy share.",
+            "type": "integer"
+          },
+          "wallet": {
+            "description": "Wallet is the subject wallet.",
+            "type": "string"
+          },
+          "window_end": {
+            "description": "WindowEnd is the last UTC day (YYYY-MM-DD) the relations cover; null\nwhen the wallet has no copy relation.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "pulsight_internal_core_domain_aggregator.TraderPeriodStatsRow": {
         "properties": {
           "arb_pnl_lamports": {
@@ -10465,19 +10875,19 @@
       },
       "pulsight_internal_core_domain_aggregator.Window": {
         "enum": [
-          "3m",
           "1d",
           "7d",
           "30d",
-          "all"
+          "all",
+          "3m"
         ],
         "type": "string",
         "x-enum-varnames": [
-          "Window3m",
           "Window1d",
           "Window7d",
           "Window30d",
-          "WindowAll"
+          "WindowAll",
+          "Window3m"
         ]
       },
       "pulsight_internal_core_domain_credit.Pool": {
@@ -10724,6 +11134,10 @@
       "pulsight_internal_core_domain_strategy.Record": {
         "properties": {
           "created_at": {
+            "type": "string"
+          },
+          "created_by": {
+            "description": "CreatedBy is \"automation\" on a strategy an automated service wrote for\nits owner; absent on a strategy the owner wrote or has since edited.",
             "type": "string"
           },
           "def": {
@@ -11768,6 +12182,133 @@
           "TypeTelegram"
         ]
       },
+      "pulsight_internal_core_ports_input.DatastreamClassUsage": {
+        "properties": {
+          "bytes": {
+            "description": "Bytes is the uncompressed event bytes the class's rooms carried, before its multiplier.",
+            "example": 1000000,
+            "type": "integer"
+          },
+          "multiplier": {
+            "description": "Multiplier is the class's multiplier in force now, the figure the class's bytes are weighted by before they are charged; null while the stream settings cannot be read.",
+            "example": 10,
+            "type": "number"
+          },
+          "weighted": {
+            "description": "Weighted is the bytes times the class's multiplier when they were metered, rounded down.",
+            "example": 3000000,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_ports_input.DatastreamClassesUsage": {
+        "properties": {
+          "bulk": {
+            "$ref": "#/components/schemas/pulsight_internal_core_ports_input.DatastreamClassUsage"
+          },
+          "conflated": {
+            "$ref": "#/components/schemas/pulsight_internal_core_ports_input.DatastreamClassUsage"
+          },
+          "discovery": {
+            "$ref": "#/components/schemas/pulsight_internal_core_ports_input.DatastreamClassUsage"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_ports_input.DatastreamCreditsUsage": {
+        "properties": {
+          "debited": {
+            "description": "Debited is the credits debited from the account's api pool, under enforce.",
+            "example": 0,
+            "type": "integer"
+          },
+          "shadow": {
+            "description": "Shadow is the credits the streams would have been debited under shadow, never taken.",
+            "example": 35,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_ports_input.DatastreamStreamsUsage": {
+        "properties": {
+          "cap": {
+            "description": "Cap is the plan's cap on concurrent streams; 0 means the plan has no stream.",
+            "example": 3,
+            "type": "integer"
+          },
+          "open": {
+            "description": "Open is the account's streams open now across every gateway replica; null when they cannot be read.",
+            "example": 1,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_ports_input.DatastreamUsage": {
+        "properties": {
+          "classes": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_ports_input.DatastreamClassesUsage"
+              }
+            ],
+            "description": "Classes is the month's bytes per room class."
+          },
+          "credits": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_ports_input.DatastreamCreditsUsage"
+              }
+            ],
+            "description": "Credits is the month's credits."
+          },
+          "mode": {
+            "description": "Mode is the metering mode the streams run under: off counts nothing, shadow counts and debits nothing, enforce debits the credits.",
+            "enum": [
+              "off",
+              "shadow",
+              "enforce"
+            ],
+            "example": "shadow",
+            "type": "string"
+          },
+          "month": {
+            "description": "Month is the first instant of the UTC month the figures cover.",
+            "type": "string"
+          },
+          "month_bytes": {
+            "description": "MonthBytes is the month's unweighted bytes over every class: the figure the monthly cap counts, and the month_bytes a stream's usage message reports.",
+            "example": 1500000,
+            "type": "integer"
+          },
+          "monthly_cap_bytes": {
+            "description": "MonthlyCapBytes is the plan's monthly data cap in bytes; null when the plan has none.",
+            "example": 100000000,
+            "type": "integer"
+          },
+          "monthly_cap_left_bytes": {
+            "description": "MonthlyCapLeftBytes is what is left of the monthly data cap in bytes, 0 once it is reached; null when the plan has none.",
+            "example": 98500000,
+            "type": "integer"
+          },
+          "streams": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_ports_input.DatastreamStreamsUsage"
+              }
+            ],
+            "description": "Streams is the account's open streams against its plan's cap."
+          },
+          "weighted_total": {
+            "description": "WeightedTotal is the sum of the classes' weighted bytes.",
+            "example": 3500000,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
       "pulsight_internal_core_ports_input.FilterCreateRequest": {
         "properties": {
           "filters": {
@@ -11822,6 +12363,34 @@
           },
           "mcp_access": {
             "type": "boolean"
+          },
+          "stream_connections": {
+            "description": "StreamConnections caps the account's concurrent Datastream streams; 0 means the plan has no stream.",
+            "type": "integer"
+          },
+          "stream_credits_per_mb": {
+            "description": "StreamCreditsPerMB is the credits a megabyte (10^6 bytes) of weighted stream data costs.",
+            "type": "integer"
+          },
+          "stream_firehose": {
+            "description": "StreamFirehose opens the firehose rooms.",
+            "type": "boolean"
+          },
+          "stream_monthly_mb_cap": {
+            "description": "StreamMonthlyMBCap caps the unweighted megabytes streamed per UTC month; 0 means no cap.",
+            "type": "integer"
+          },
+          "stream_multipliers": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_ports_input.StreamMultipliers"
+              }
+            ],
+            "description": "StreamMultipliers is what a byte of each room class weighs before StreamCreditsPerMB prices it, the same for every plan; null while the stream settings have never been read, and then the plan's stream price is unknown."
+          },
+          "stream_rooms": {
+            "description": "StreamRooms caps the rooms one stream may hold.",
+            "type": "integer"
           }
         },
         "type": "object"
@@ -11836,6 +12405,26 @@
           },
           "valid": {
             "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_ports_input.StreamMultipliers": {
+        "properties": {
+          "bulk": {
+            "description": "Bulk is the multiplier of the bulk rooms, which deliver every matching event.",
+            "example": 1,
+            "type": "number"
+          },
+          "conflated": {
+            "description": "Conflated is the multiplier of the conflated rooms, which deliver the latest state.",
+            "example": 3,
+            "type": "number"
+          },
+          "discovery": {
+            "description": "Discovery is the multiplier of the discovery rooms, which deliver new tokens, pools and other finds.",
+            "example": 10,
+            "type": "number"
           }
         },
         "type": "object"
@@ -11977,6 +12566,10 @@
           "backtest_id": {
             "type": "string"
           },
+          "base_fee_sol": {
+            "description": "BaseFeeSol is the network fee per signature a `reverted` fill's\ntransaction still paid (already inside the summary's base_fees_paid_sol).",
+            "type": "number"
+          },
           "detail": {
             "description": "Detail is a short human-readable specific for the reason (the cap\nthat was full, the drift that tripped the gate, …).",
             "type": "string"
@@ -12113,6 +12706,14 @@
           "error": {
             "type": "string"
           },
+          "execution_costs": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_usecases_backtest.ExecutionCosts"
+              }
+            ],
+            "description": "ExecutionCosts is the execution-cost profile stamped at submit, nil on a\nrun from before the cost model."
+          },
           "finished_at": {
             "type": "string"
           },
@@ -12191,6 +12792,14 @@
       },
       "pulsight_internal_core_usecases_backtest.BacktestRequest": {
         "properties": {
+          "execution_costs": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_usecases_backtest.ExecutionCosts"
+              }
+            ],
+            "description": "ExecutionCosts is what every transaction pays on top of the swap: the\nnetwork fee per signature, the token and WSOL accounts' rent, and the\nlanding providers whose tip floors the run charges. Every field left out\ntakes the value live trading pays at submit."
+          },
           "latency_slots": {
             "description": "LatencySlots is the copy-fill landing latency in slots (blocks),\n0..MaxLatencySlots. 0 (default) keeps the zero-latency model: a copy\nfills at the target's own post-swap price with slippage charged as a\nflat haircut. 1..3 fills at the pool's EMPIRICAL resting price that many\nslots after the target's swap, and the exec's slippage_bps becomes a\nREVERT GATE instead of a charge — the fill is rejected (tip + priority\nfee still paid) when the landing price drifted past the tolerance,\nmatching how a transaction's min_out floor behaves. Only copy-style\nfills (Copy* and Target-signal-driven Emits) are affected; candle-driven\nfills already price on the bucket close.",
             "type": "integer"
@@ -12252,9 +12861,21 @@
       },
       "pulsight_internal_core_usecases_backtest.BacktestSummary": {
         "properties": {
+          "ata_rent_locked_sol": {
+            "description": "AtaRentLockedSol is the token-account rent still locked at the end of the\nrun: one deposit per position left open. Never P&L — it comes back when\nthe position closes.",
+            "type": "number"
+          },
           "avg_landing_drift_bps": {
             "description": "AvgLandingDriftBps is the mean ADVERSE-signed drift (bps) actually\ncrossed by the run's FILLED copies — what latency cost on the fills that\nwent through (reverted ones are excluded; their cost shows as\nRevertFeesSol + missed entries). Nil when the run had no landing fills.",
             "type": "number"
+          },
+          "base_fees_paid_sol": {
+            "description": "BaseFeesPaidSol is the network fee per signature every fill and every\nreverted fill paid, folded out of realized PnL like priority fees.",
+            "type": "number"
+          },
+          "buys_not_landed": {
+            "description": "BuysNotLanded counts the buys sent that did not land, by the run's\nexecution_costs failure rates (`not_landed` declines on the buy side).",
+            "type": "integer"
           },
           "capital_model": {
             "allOf": [
@@ -12287,7 +12908,7 @@
             "type": "integer"
           },
           "copies_reverted": {
-            "description": "CopiesReverted counts copy fills the slippage gate REJECTED: the pool's\nlanding price had drifted past the exec's slippage_bps between the\ntarget's swap and our simulated landing. Unlike CopiesSkippedUnpriced\nthis is an EXECUTION OUTCOME, not a coverage gap — the data was fine,\nthe market moved, and a real transaction would have landed and reverted.\nEach revert still pays its tip + priority fee (folded into\nFeesPaidSol/TipsPaidSol and broken out in RevertFeesSol). Only possible\non latency_slots > 0 runs. Additive JSONB field — old rows decode as 0.",
+            "description": "CopiesReverted counts copy fills the slippage gate REJECTED: the pool's\nlanding price had drifted past the exec's slippage_bps between the\ntarget's swap and our simulated landing. Unlike CopiesSkippedUnpriced\nthis is an EXECUTION OUTCOME, not a coverage gap — the data was fine,\nthe market moved, and a real transaction would have landed and reverted.\nEach revert still pays its priority fee and base fee (folded into\nFeesPaidSol and BaseFeesPaidSol and broken out in RevertFeesSol). Only\npossible on latency_slots > 0 runs. Additive JSONB field — old rows\ndecode as 0.",
             "type": "integer"
           },
           "copies_skipped_non_sol_quote": {
@@ -12308,6 +12929,14 @@
           },
           "ending_balance_sol": {
             "type": "number"
+          },
+          "execution_costs": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_usecases_backtest.ExecutionCosts"
+              }
+            ],
+            "description": "ExecutionCosts echoes the execution-cost profile the run charged. Absent\non a run from before the cost model, which charged none of it."
           },
           "exits_at_fallback_mark": {
             "description": "ExitsAtFallbackMark counts signal-driven exits whose triggering swap\ncould not be priced (no SOL price on the leg, or no honest post-swap\nprice) and that filled anyway on the run's own market: at the last mark\n(the last candle close, or the latest priceable swap before the first\nclose) and its pool depth, else at the position's average cost. A copy\nsell needs only the target's fraction and the run's own market, so the\nrun sells instead of holding the bag. Additive JSONB\nfield — old rows decode as 0.",
@@ -12349,6 +12978,10 @@
             "description": "NativeReservePct echoes the run's native reserve (req.NativeReservePct).",
             "type": "number"
           },
+          "not_landed_fees_sol": {
+            "description": "NotLandedFeesSol is the priority fee and base fee total the transactions\nthat failed on chain burned. Already included in FeesPaidSol and\nBaseFeesPaidSol.",
+            "type": "number"
+          },
           "our_avg_price_impact_pct": {
             "description": "Price-impact rollups, in percent of mid. \"Our*\" averages over every\nsimulated trade that had a pool snapshot; \"Target*\" averages over the\ncopy trades that mirrored a target swap 1:1 (same timestamp). Zero when\nno trade contributed (e.g. an indicator-only strategy, or a run with no\npool data). Additive JSONB fields — pre-existing rows decode as 0.",
             "type": "number"
@@ -12376,7 +13009,7 @@
             "type": "number"
           },
           "revert_fees_sol": {
-            "description": "RevertFeesSol is the tip + priority-fee total burned by CopiesReverted\nfills — money spent on txs that opened or closed nothing. Already\nincluded in FeesPaidSol/TipsPaidSol; broken out so the cost of a\ntoo-tight slippage setting is visible on its own. NOT walked into\nMaxDrawdownSol (the drawdown walk only sees trade rows) — a documented\napproximation.",
+            "description": "RevertFeesSol is the priority fee and base fee total burned by\nCopiesReverted fills — money spent on txs that opened or closed nothing,\ntheir tips rolling back. Already included in FeesPaidSol and\nBaseFeesPaidSol; broken out so the cost of a too-tight slippage setting\nis visible on its own.",
             "type": "number"
           },
           "roi_pct": {
@@ -12384,6 +13017,10 @@
           },
           "scope_exits_unpriced": {
             "description": "ScopeExitsUnpriced counts the forced closes an `on_retire: sell` policy\ncould not fill because nothing had priced the token yet when it left\nthe selection: the position stays open, its exits keep firing, and\nwhatever is left at the end is marked in HeldPositions. Additive JSONB\nfield — old rows decode as 0.",
+            "type": "integer"
+          },
+          "sells_not_landed": {
+            "description": "SellsNotLanded counts the sales sent that did not land, every resend\nincluded (`not_landed` declines on the sell side).",
             "type": "integer"
           },
           "simulation_assumptions": {
@@ -12427,6 +13064,10 @@
           },
           "wins": {
             "type": "integer"
+          },
+          "wsol_rent_sol": {
+            "description": "WsolRentSol is the WSOL account's rent the run's first buy locked; 0\nwhen the run bought nothing.",
+            "type": "number"
           }
         },
         "type": "object"
@@ -12435,6 +13076,10 @@
         "properties": {
           "backtest_id": {
             "type": "string"
+          },
+          "base_fee_sol": {
+            "description": "BaseFeeSol is the network fee this fill's transaction paid per\nsignature, folded out of realized PnL like FeeSol.",
+            "type": "number"
           },
           "fee_sol": {
             "type": "number"
@@ -12468,6 +13113,10 @@
             "type": "number"
           },
           "realized_pnl_sol": {
+            "type": "number"
+          },
+          "rent_sol": {
+            "description": "RentSol is the account rent this fill moved out of the cash: the token\naccount's on the buy that opens a position, plus the WSOL account's on\nthe run's first buy; negative on the sale that closes the position, when\nthe token account's rent comes back. Locked capital, never P&L.",
             "type": "number"
           },
           "side": {
@@ -12532,7 +13181,8 @@
           "reverted",
           "unmirrored",
           "curve_complete",
-          "insufficient_balance"
+          "insufficient_balance",
+          "not_landed"
         ],
         "type": "string",
         "x-enum-varnames": [
@@ -12549,7 +13199,8 @@
           "DeclineReverted",
           "DeclineUnmirrored",
           "DeclineCurveComplete",
-          "DeclineInsufficientBalance"
+          "DeclineInsufficientBalance",
+          "DeclineNotLanded"
         ]
       },
       "pulsight_internal_core_usecases_backtest.EquityCurve": {
@@ -12580,6 +13231,62 @@
           },
           "ts": {
             "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_usecases_backtest.ExecutionCosts": {
+        "properties": {
+          "ata_rent_lamports": {
+            "description": "AtaRentLamports is the rent deposit of the token account a position\nopens: it leaves the cash at the position's opening fill and comes back\nwhen a sale closes the position entirely, so it is locked capital, never\nP&L, and stays locked while any remainder rides. Default 2039280.",
+            "type": "integer"
+          },
+          "base_fee_lamports": {
+            "description": "BaseFeeLamports is the network fee each transaction pays per signature,\non every fill and every reverted fill. Default 5000.",
+            "type": "integer"
+          },
+          "buy_dropped_rate": {
+            "description": "BuyDroppedRate is the share of sent buys that never reach the chain\n(dropped or expired): the buy fills nothing and pays nothing. 0..1,\ndefault 0 until the live calibration is validated.",
+            "type": "number"
+          },
+          "buy_failed_rate": {
+            "description": "BuyFailedRate is the share of sent buys that land on chain and fail for\na cause the run does not simulate itself: the buy fills nothing, burns\nits priority fee and base fee, and its tip rolls back with it. 0..1,\ndefault 0.",
+            "type": "number"
+          },
+          "landing_seed": {
+            "description": "LandingSeed seeds the draw that decides which transactions do not land:\neach one is drawn from the seed, the mint, the side, the attempt and the\ntriggering swap's signature (a candle-driven fill's second otherwise),\nso a run and its re-run lose the same transactions. Default 0.",
+            "type": "integer"
+          },
+          "sell_dropped_rate": {
+            "description": "SellDroppedRate is the share of sent sales that never reach the chain:\nthe position stays open and nothing is paid; the sale is sent again as\nthe exit's retry_attempts allow (3 times for a scope exit), else its\nexit re-arms. 0..1, default 0.",
+            "type": "number"
+          },
+          "sell_failed_rate": {
+            "description": "SellFailedRate is the share of sent sales that land on chain and fail:\nas a dropped sale, plus its priority fee and base fee burned and its tip\nrolled back. 0..1, default 0.",
+            "type": "number"
+          },
+          "tip_providers": {
+            "description": "TipProviders names the landing providers a live transaction is sent\nthrough (helius, jito, nextblock, …). Each raises the exec node's tip to\nits floor and, when the node sets none, pays its default tip. Empty\n(default) charges the exec node's tip as it stands.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "tip_submission": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_usecases_backtest.TipSubmission"
+              }
+            ],
+            "description": "TipSubmission is how the transaction reaches those providers: \"spam\"\n(default) pays the highest of their tips, \"failover\" the first one's.",
+            "enum": [
+              "spam",
+              "failover"
+            ]
+          },
+          "wsol_rent_lamports": {
+            "description": "WsolRentLamports is the rent deposit of the run's WSOL account, taken\nfrom the cash once, at the run's first buy, and locked for the rest of\nthe run. Default 2039280.",
+            "type": "integer"
           }
         },
         "type": "object"
@@ -12761,6 +13468,17 @@
           }
         },
         "type": "object"
+      },
+      "pulsight_internal_core_usecases_backtest.TipSubmission": {
+        "enum": [
+          "spam",
+          "failover"
+        ],
+        "type": "string",
+        "x-enum-varnames": [
+          "TipSubmissionSpam",
+          "TipSubmissionFailover"
+        ]
       },
       "pulsight_internal_core_usecases_backtest.TokenScope": {
         "properties": {
@@ -13724,6 +14442,10 @@
     {
       "name": "Credits",
       "x-displayName": "Credits"
+    },
+    {
+      "name": "Datastream",
+      "x-displayName": "Datastream"
     },
     {
       "name": "Legs-Export",

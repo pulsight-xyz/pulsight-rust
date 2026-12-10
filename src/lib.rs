@@ -3,7 +3,8 @@
 //! The protocol core is generated at compile time from the in-crate
 //! `spec/public.json` by [progenitor](https://github.com/oxidecomputer/progenitor)
 //! (never hand-edited). This crate adds api-token auth and typed errors
-//! ([`Error`]).
+//! ([`Error`]), and, behind the default `stream` feature, the Datastream client
+//! ([`stream`]).
 //!
 //! The spec lives *inside* the crate (`spec/public.json`, a copy of the
 //! canonical `sdks/openapi/public.json` kept in sync by `make sdk-public-spec`)
@@ -12,6 +13,9 @@
 //! files under the crate root — a `../openapi/...` path would escape both.
 
 mod errors;
+
+#[cfg(feature = "stream")]
+pub mod stream;
 
 pub use errors::{credits_remaining, map_response, Error};
 

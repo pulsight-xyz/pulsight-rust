@@ -1,0 +1,534 @@
+{
+  "frames": [
+    {
+      "name": "close.capacity",
+      "close": {
+        "code": 1013,
+        "reason": "service capacity reached"
+      }
+    },
+    {
+      "name": "close.message_too_big",
+      "close": {
+        "code": 1009,
+        "reason": "gws: message too large"
+      }
+    },
+    {
+      "name": "close.restarting",
+      "close": {
+        "code": 1001,
+        "reason": "the server is restarting"
+      }
+    },
+    {
+      "name": "error.BAD_REQUEST",
+      "frame": "{\"type\":\"error\",\"id\":\"j7\",\"code\":\"BAD_REQUEST\",\"message\":\"a join names between 1 and 100 rooms\",\"room\":null,\"fatal\":false}"
+    },
+    {
+      "name": "error.ROOM_UNAVAILABLE",
+      "frame": "{\"type\":\"error\",\"id\":null,\"code\":\"ROOM_UNAVAILABLE\",\"message\":\"the room's state could not be loaded within 300ms; the room is no longer held, join it again\",\"room\":\"stats.mint.9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump\",\"fatal\":false}"
+    },
+    {
+      "name": "error.fatal.ACCOUNT_INACTIVE",
+      "frame": "{\"type\":\"error\",\"id\":null,\"code\":\"ACCOUNT_INACTIVE\",\"message\":\"the account is not active\",\"room\":null,\"fatal\":true}",
+      "close": {
+        "code": 4003,
+        "reason": "ACCOUNT_INACTIVE"
+      }
+    },
+    {
+      "name": "error.fatal.AUTH_REQUIRED",
+      "frame": "{\"type\":\"error\",\"id\":null,\"code\":\"AUTH_REQUIRED\",\"message\":\"the first message of a connection without an Authorization header is auth\",\"room\":null,\"fatal\":true}",
+      "close": {
+        "code": 4001,
+        "reason": "AUTH_REQUIRED"
+      }
+    },
+    {
+      "name": "error.fatal.CREDENTIAL_NOT_ALLOWED",
+      "frame": "{\"type\":\"error\",\"id\":null,\"code\":\"CREDENTIAL_NOT_ALLOWED\",\"message\":\"only an api token (pk_live_) opens a stream\",\"room\":null,\"fatal\":true}",
+      "close": {
+        "code": 4003,
+        "reason": "CREDENTIAL_NOT_ALLOWED"
+      }
+    },
+    {
+      "name": "error.fatal.CREDIT_EXHAUSTED",
+      "frame": "{\"type\":\"error\",\"id\":null,\"code\":\"CREDIT_EXHAUSTED\",\"message\":\"the account's api credits are exhausted\",\"room\":null,\"fatal\":true}",
+      "close": {
+        "code": 4005,
+        "reason": "CREDIT_EXHAUSTED"
+      }
+    },
+    {
+      "name": "error.fatal.EGRESS_LIMIT",
+      "frame": "{\"type\":\"error\",\"id\":null,\"code\":\"EGRESS_LIMIT\",\"message\":\"the server's outbound data passed its budget, and this account's streams had the highest rate\",\"room\":null,\"fatal\":true}",
+      "close": {
+        "code": 4012,
+        "reason": "EGRESS_LIMIT"
+      }
+    },
+    {
+      "name": "error.fatal.LIMITS_REDUCED",
+      "frame": "{\"type\":\"error\",\"id\":null,\"code\":\"LIMITS_REDUCED\",\"message\":\"the plan now allows 1 rooms per stream\",\"room\":null,\"fatal\":true}",
+      "close": {
+        "code": 4007,
+        "reason": "LIMITS_REDUCED"
+      }
+    },
+    {
+      "name": "error.fatal.MISSING_SCOPE",
+      "frame": "{\"type\":\"error\",\"id\":null,\"code\":\"MISSING_SCOPE\",\"message\":\"the api token does not carry the stream:read scope\",\"room\":null,\"fatal\":true}",
+      "close": {
+        "code": 4003,
+        "reason": "MISSING_SCOPE"
+      }
+    },
+    {
+      "name": "error.fatal.MONTHLY_CAP",
+      "frame": "{\"type\":\"error\",\"id\":null,\"code\":\"MONTHLY_CAP\",\"message\":\"the plan's monthly data cap is reached\",\"room\":null,\"fatal\":true}",
+      "close": {
+        "code": 4006,
+        "reason": "MONTHLY_CAP"
+      }
+    },
+    {
+      "name": "error.fatal.PING_TIMEOUT",
+      "frame": "{\"type\":\"error\",\"id\":null,\"code\":\"PING_TIMEOUT\",\"message\":\"no answer to the server's ping within 1s\",\"room\":null,\"fatal\":true}",
+      "close": {
+        "code": 4011,
+        "reason": "PING_TIMEOUT"
+      }
+    },
+    {
+      "name": "error.fatal.PROTOCOL_ERROR",
+      "frame": "{\"type\":\"error\",\"id\":null,\"code\":\"PROTOCOL_ERROR\",\"message\":\"a message is a JSON object with a type\",\"room\":null,\"fatal\":true}",
+      "close": {
+        "code": 4009,
+        "reason": "PROTOCOL_ERROR"
+      }
+    },
+    {
+      "name": "error.fatal.RATE_LIMITED",
+      "frame": "{\"type\":\"error\",\"id\":null,\"code\":\"RATE_LIMITED\",\"message\":\"more than 20 messages a second, or a burst over 40\",\"room\":null,\"fatal\":true}",
+      "close": {
+        "code": 4010,
+        "reason": "RATE_LIMITED"
+      }
+    },
+    {
+      "name": "error.fatal.REPLACED",
+      "frame": "{\"type\":\"error\",\"id\":null,\"code\":\"REPLACED\",\"message\":\"another connection of the account replaced this one\",\"room\":null,\"fatal\":true}",
+      "close": {
+        "code": 4013,
+        "reason": "REPLACED"
+      }
+    },
+    {
+      "name": "error.fatal.SLOW_CONSUMER",
+      "frame": "{\"type\":\"error\",\"id\":null,\"code\":\"SLOW_CONSUMER\",\"message\":\"the stream's queue is full\",\"room\":null,\"fatal\":true}",
+      "close": {
+        "code": 4008,
+        "reason": "SLOW_CONSUMER"
+      }
+    },
+    {
+      "name": "error.fatal.STREAMS_NOT_IN_PLAN",
+      "frame": "{\"type\":\"error\",\"id\":null,\"code\":\"STREAMS_NOT_IN_PLAN\",\"message\":\"the account's plan has no stream\",\"room\":null,\"fatal\":true}",
+      "close": {
+        "code": 4003,
+        "reason": "STREAMS_NOT_IN_PLAN"
+      }
+    },
+    {
+      "name": "error.fatal.STREAM_LIMIT",
+      "frame": "{\"type\":\"error\",\"id\":null,\"code\":\"STREAM_LIMIT\",\"message\":\"the account already holds the 1 streams its plan allows\",\"room\":null,\"fatal\":true}",
+      "close": {
+        "code": 4004,
+        "reason": "STREAM_LIMIT"
+      }
+    },
+    {
+      "name": "error.fatal.UNAUTHENTICATED",
+      "frame": "{\"type\":\"error\",\"id\":null,\"code\":\"UNAUTHENTICATED\",\"message\":\"the api token is unknown, revoked or expired\",\"room\":null,\"fatal\":true}",
+      "close": {
+        "code": 4002,
+        "reason": "UNAUTHENTICATED"
+      }
+    },
+    {
+      "name": "error.fatal.UNAUTHENTICATED.revoked",
+      "frame": "{\"type\":\"error\",\"id\":null,\"code\":\"UNAUTHENTICATED\",\"message\":\"the api token was revoked or has expired\",\"room\":null,\"fatal\":true}",
+      "close": {
+        "code": 4002,
+        "reason": "UNAUTHENTICATED"
+      }
+    },
+    {
+      "name": "event.candle",
+      "frame": "{\"type\":\"event\",\"room\":\"ohlcv.mint.US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx.1m.sol\",\"kind\":\"candle\",\"data\":{\"mint\":\"US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"pool\":null,\"tf\":\"1m\",\"quote\":\"sol\",\"closed\":true,\"time\":1764999960,\"open\":0.0000300015,\"high\":0.0000300015,\"low\":0.0000300015,\"close\":0.0000300015,\"buy_volume_sol\":1000000000,\"sell_volume_sol\":0,\"volume_sol\":1000000000,\"buy_volume_usd\":0,\"sell_volume_usd\":0,\"volume_usd\":0,\"base_reserve\":699965000000000,\"quote_reserve\":21000000000,\"depth_sol\":20000000000,\"depth_usd\":0,\"swap_count\":1,\"slot\":380000000,\"tx_index\":42}}"
+    },
+    {
+      "name": "event.candle.open",
+      "frame": "{\"type\":\"event\",\"room\":\"ohlcv.mint.US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx.pool.k7FaK87WHGVXzkaoHb7CdVPgkKDQhZ29VLDeBVbDfYn.1m.native\",\"kind\":\"candle\",\"data\":{\"mint\":\"US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"pool\":\"k7FaK87WHGVXzkaoHb7CdVPgkKDQhZ29VLDeBVbDfYn\",\"tf\":\"1m\",\"quote\":\"native\",\"closed\":false,\"time\":1765000020,\"open\":0.0024999833,\"high\":0.0024999833,\"low\":0.0024999833,\"close\":0.0024999833,\"buy_volume_sol\":0,\"sell_volume_sol\":68571428,\"volume_sol\":68571428,\"buy_volume_usd\":0,\"sell_volume_usd\":13714285,\"volume_usd\":13714285,\"base_reserve\":900002000000000,\"quote_reserve\":2249995000000,\"depth_sol\":0,\"depth_usd\":0,\"swap_count\":1,\"slot\":380000151,\"tx_index\":9}}"
+    },
+    {
+      "name": "event.curve",
+      "frame": "{\"type\":\"event\",\"room\":\"tokens.graduating\",\"kind\":\"curve\",\"data\":{\"key\":\"380000301:4:3\",\"slot\":380000301,\"tx_index\":4,\"ix_index\":3,\"ts_ms\":1765000120000,\"signature\":\"AKAh9LUoWFG2sxAMotzmLNpKwPTCiG6Q4YTwAinZMnkvYKPAKVPwYSfoQDp8XLKWzpbCNx66XB1BrcD1ZUPqU39\",\"mint\":\"US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"mint_id\":11,\"pool\":\"21nS9Wz9sUTQ6MkcYUtnN8aSfPA26xJJP7zqshfzCzqc\",\"pool_id\":25,\"dex\":\"pumpfun_amm\",\"config\":null,\"quote_mint\":\"YMN9Qj5jPNp7j14VPcML1B6xGgcPWVZUGLFU3Mnyfaf\",\"quote_mint_id\":12,\"measure\":\"base_sold\",\"done\":\"674135000000000\",\"target\":\"793100000000000\",\"progress_pct\":85,\"complete\":false,\"quote_reserve\":1000000000,\"quote_reserve_value\":{\"sol\":1000000000,\"usd\":200000000},\"target_value\":null,\"target_increase_bps\":null,\"to_dex\":\"pumpswap\"}}"
+    },
+    {
+      "name": "event.curve.complete",
+      "frame": "{\"type\":\"event\",\"room\":\"tokens.graduating\",\"kind\":\"curve\",\"data\":{\"key\":\"380000401:2:4\",\"slot\":380000401,\"tx_index\":2,\"ix_index\":4,\"ts_ms\":1765000160000,\"signature\":\"BUguQsv2ZuHus54HAFzjdJHzZBkygAjKhEeYwSG19tUfUyvvz3worsdQCdAXDNjakJHioSiyxhFiDJrm8XpSXRA\",\"mint\":\"swqrv48gsrwpBFbftEwnP2vB4jckpvfGJfXkwaniLCC\",\"mint_id\":14,\"pool\":\"ws91DX9HBAAxGW77BZs5FogRDwpRtcUpiLBpKdPTfWu\",\"pool_id\":24,\"dex\":\"meteora_dlmm_pro\",\"config\":null,\"quote_mint\":\"YMN9Qj5jPNp7j14VPcML1B6xGgcPWVZUGLFU3Mnyfaf\",\"quote_mint_id\":12,\"measure\":\"price_target\",\"done\":\"23058430092136939520\",\"target\":\"18446744073709551616\",\"progress_pct\":100,\"complete\":true,\"quote_reserve\":null,\"quote_reserve_value\":null,\"target_value\":null,\"target_increase_bps\":20000,\"to_dex\":null}}"
+    },
+    {
+      "name": "event.curve.unmeasured",
+      "frame": "{\"type\":\"event\",\"room\":\"tokens.graduating\",\"kind\":\"curve\",\"data\":{\"key\":\"380000402:4:3\",\"slot\":380000402,\"tx_index\":4,\"ix_index\":3,\"ts_ms\":1765000120000,\"signature\":\"AKAh9LUoWFG2sxAMotzmLNpKwPTCiG6Q4YTwAinZMnkvYKPAKVPwYSfoQDp8XLKWzpbCNx66XB1BrcD1ZUPqU39\",\"mint\":\"7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr\",\"mint_id\":97,\"pool\":\"EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm\",\"pool_id\":98,\"dex\":\"pumpfun_amm\",\"config\":null,\"quote_mint\":null,\"quote_mint_id\":0,\"measure\":\"base_sold\",\"done\":null,\"target\":null,\"progress_pct\":100,\"complete\":true,\"quote_reserve\":1000000000,\"quote_reserve_value\":{\"sol\":1000000000,\"usd\":200000000},\"target_value\":null,\"target_increase_bps\":null,\"to_dex\":\"pumpswap\"}}"
+    },
+    {
+      "name": "event.curve_cross",
+      "frame": "{\"type\":\"event\",\"room\":\"curve.50\",\"kind\":\"curve_cross\",\"data\":{\"key\":\"380000301:4:3\",\"slot\":380000301,\"tx_index\":4,\"ix_index\":3,\"ts_ms\":1765000120000,\"signature\":\"AKAh9LUoWFG2sxAMotzmLNpKwPTCiG6Q4YTwAinZMnkvYKPAKVPwYSfoQDp8XLKWzpbCNx66XB1BrcD1ZUPqU39\",\"mint\":\"US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"mint_id\":11,\"pool\":\"21nS9Wz9sUTQ6MkcYUtnN8aSfPA26xJJP7zqshfzCzqc\",\"pool_id\":25,\"dex\":\"pumpfun_amm\",\"config\":null,\"quote_mint\":\"YMN9Qj5jPNp7j14VPcML1B6xGgcPWVZUGLFU3Mnyfaf\",\"quote_mint_id\":12,\"measure\":\"base_sold\",\"done\":\"674135000000000\",\"target\":\"793100000000000\",\"progress_pct\":85,\"complete\":false,\"quote_reserve\":1000000000,\"quote_reserve_value\":{\"sol\":1000000000,\"usd\":200000000},\"target_value\":null,\"target_increase_bps\":null,\"to_dex\":\"pumpswap\",\"threshold_pct\":50}}"
+    },
+    {
+      "name": "event.graduation",
+      "frame": "{\"type\":\"event\",\"room\":\"tokens.graduated\",\"kind\":\"graduation\",\"data\":{\"from_dex\":\"pumpfun_amm\",\"from_pool\":\"21nS9Wz9sUTQ6MkcYUtnN8aSfPA26xJJP7zqshfzCzqc\",\"from_pool_id\":25,\"ix_index\":0,\"key\":\"380000500:6:0\",\"mint\":\"US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"mint_id\":11,\"signature\":\"CeD7gRMFdZKnrBxCWczhvDmfAz4ke5NFKvqAi9jSwzCQReUhecVgBJb112WuuR9eVmzFDwMsQDWEa1WWhbF3aoB\",\"slot\":380000500,\"to_dex\":\"pumpswap\",\"to_pool\":\"25hjHpTATmkdET17ynDhf1MCuYNDn1z7wXfVw5iaxLAK\",\"to_pool_id\":26,\"ts_ms\":1765000200000,\"tx_index\":6}}"
+    },
+    {
+      "name": "event.leg",
+      "frame": "{\"type\":\"event\",\"room\":\"legs.mint.US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"kind\":\"leg\",\"data\":{\"attribution\":\"signer\",\"base_amount\":35000000000,\"base_reserve_post\":699965000000000,\"base_reserve_pre\":700000000000000,\"depth\":{\"sol\":20000000000,\"usd\":null},\"dex\":\"pumpswap\",\"flags\":4,\"is_buy\":true,\"ix_index\":3,\"key\":\"380000000:42:3\",\"mint\":\"US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"mint_id\":11,\"pool\":\"cGfHiC6Kgg3FpFZvgwGcswsCRtp4aBP2fzuXRQPizuN\",\"pool_id\":21,\"price_quote\":0.0000300015,\"price_sol\":0.0000300015,\"price_source\":\"pool\",\"price_usd\":null,\"quote_amount\":1000000000,\"quote_mint\":\"YMN9Qj5jPNp7j14VPcML1B6xGgcPWVZUGLFU3Mnyfaf\",\"quote_mint_id\":12,\"quote_reserve_post\":21000000000,\"quote_reserve_pre\":20000000000,\"signature\":\"4VZdodJgBy6dxMgm45zusmRzrPvKtiumu5YrK9RLPJADpzeJzgebxHsoQD4B58FCFS6aGUufKZka56xFiBGpB94\",\"slot\":380000000,\"swap_fee_bps\":125,\"trader\":\"8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR\",\"ts_ms\":1765000000000,\"tx_index\":42,\"value\":{\"sol\":1000000000,\"usd\":null},\"venue_fee\":12500000,\"venue_fee_mint_id\":12}}"
+    },
+    {
+      "name": "event.leg.unpriced",
+      "frame": "{\"type\":\"event\",\"room\":\"legs.mint.US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"kind\":\"leg\",\"data\":{\"attribution\":\"signer\",\"base_amount\":2000000000,\"base_reserve_post\":900002000000000,\"base_reserve_pre\":900000000000000,\"depth\":{\"sol\":null,\"usd\":0},\"dex\":\"raydium_cpmm\",\"flags\":2,\"is_buy\":false,\"ix_index\":2,\"key\":\"380000151:9:2\",\"mint\":\"US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"mint_id\":11,\"pool\":\"k7FaK87WHGVXzkaoHb7CdVPgkKDQhZ29VLDeBVbDfYn\",\"pool_id\":23,\"price_quote\":0.0024999833,\"price_sol\":null,\"price_source\":\"pool\",\"price_usd\":null,\"quote_amount\":5000000,\"quote_mint\":\"p2Yicb86aZig616Eav2VWG9vuXR5mEqhtzshZYBxzsV\",\"quote_mint_id\":13,\"quote_reserve_post\":2249995000000,\"quote_reserve_pre\":2250000000000,\"signature\":\"99eUso3aSbE9tqGSTXzo3TLfKb9RkMTURrHKQ1K7Zh3BbeqPevr5E1iCbpTjqHuTFLtfxTTD5ekfVuZFzQyEQf8\",\"slot\":380000151,\"swap_fee_bps\":25,\"trader\":\"8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR\",\"ts_ms\":1765000062000,\"tx_index\":9,\"value\":{\"sol\":68571428,\"usd\":13714285},\"venue_fee\":12500,\"venue_fee_mint_id\":13}}"
+    },
+    {
+      "name": "event.liquidity",
+      "frame": "{\"type\":\"event\",\"room\":\"liquidity.mint.US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"kind\":\"liquidity\",\"data\":{\"base_amount\":206900000000000,\"dex\":\"pumpswap\",\"flags\":0,\"ix_index\":2,\"key\":\"380000500:6:2\",\"lp_amount\":4193388342315,\"lp_mint\":\"2HTciirCEfeJeikeHgCTXdfVe1zpoD3ackfU7DrPCL8S\",\"mint\":\"US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"mint_id\":11,\"op\":\"add\",\"pool\":\"25hjHpTATmkdET17ynDhf1MCuYNDn1z7wXfVw5iaxLAK\",\"pool_id\":26,\"quote_amount\":84990359051,\"quote_mint\":\"YMN9Qj5jPNp7j14VPcML1B6xGgcPWVZUGLFU3Mnyfaf\",\"quote_mint_id\":12,\"signature\":\"CeD7gRMFdZKnrBxCWczhvDmfAz4ke5NFKvqAi9jSwzCQReUhecVgBJb112WuuR9eVmzFDwMsQDWEa1WWhbF3aoB\",\"signer\":\"2DYKaRPBeNM5WdW8rNsYEktjPrnd89Mm4Lzp3qonSzoj\",\"slot\":380000500,\"ts_ms\":1765000200000,\"tx_index\":6,\"value\":{\"sol\":84990359051,\"usd\":16998071810}}}"
+    },
+    {
+      "name": "event.mint_stats",
+      "frame": "{\"type\":\"event\",\"room\":\"stats.mint.US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"kind\":\"mint_stats\",\"data\":{\"mint\":\"US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"as_of\":\"2025-12-06T05:47:50Z\",\"stats\":{\"1m\":{\"volume_sol\":null,\"buy_volume_sol\":null,\"sell_volume_sol\":null,\"net_buy_sol\":null,\"price_change_pct\":null,\"swap_count\":null,\"pool_sol\":null,\"buy_swap_count\":null,\"sell_swap_count\":null,\"total_fees_sol\":null,\"volume_usd\":null,\"buy_volume_usd\":null,\"sell_volume_usd\":null,\"net_buy_usd\":null,\"pool_usd\":null,\"total_fees_usd\":null},\"5m\":{\"volume_sol\":3000000000,\"buy_volume_sol\":3000000000,\"sell_volume_sol\":0,\"net_buy_sol\":3000000000,\"price_change_pct\":null,\"swap_count\":3,\"pool_sol\":20000000000,\"buy_swap_count\":3,\"sell_swap_count\":0,\"total_fees_sol\":7255000,\"volume_usd\":550000000,\"buy_volume_usd\":550000000,\"sell_volume_usd\":0,\"net_buy_usd\":550000000,\"pool_usd\":null,\"total_fees_usd\":1451000},\"30m\":{\"volume_sol\":3000000000,\"buy_volume_sol\":3000000000,\"sell_volume_sol\":0,\"net_buy_sol\":3000000000,\"price_change_pct\":null,\"swap_count\":3,\"pool_sol\":20000000000,\"buy_swap_count\":3,\"sell_swap_count\":0,\"total_fees_sol\":7255000,\"volume_usd\":550000000,\"buy_volume_usd\":550000000,\"sell_volume_usd\":0,\"net_buy_usd\":550000000,\"pool_usd\":null,\"total_fees_usd\":1451000},\"1h\":{\"volume_sol\":3000000000,\"buy_volume_sol\":3000000000,\"sell_volume_sol\":0,\"net_buy_sol\":3000000000,\"price_change_pct\":null,\"swap_count\":3,\"pool_sol\":20000000000,\"buy_swap_count\":3,\"sell_swap_count\":0,\"total_fees_sol\":7255000,\"volume_usd\":550000000,\"buy_volume_usd\":550000000,\"sell_volume_usd\":0,\"net_buy_usd\":550000000,\"pool_usd\":null,\"total_fees_usd\":1451000},\"6h\":{\"volume_sol\":3000000000,\"buy_volume_sol\":3000000000,\"sell_volume_sol\":0,\"net_buy_sol\":3000000000,\"price_change_pct\":null,\"swap_count\":3,\"pool_sol\":20000000000,\"buy_swap_count\":3,\"sell_swap_count\":0,\"total_fees_sol\":7255000,\"volume_usd\":550000000,\"buy_volume_usd\":550000000,\"sell_volume_usd\":0,\"net_buy_usd\":550000000,\"pool_usd\":null,\"total_fees_usd\":1451000},\"12h\":{\"volume_sol\":3000000000,\"buy_volume_sol\":3000000000,\"sell_volume_sol\":0,\"net_buy_sol\":3000000000,\"price_change_pct\":null,\"swap_count\":3,\"pool_sol\":20000000000,\"buy_swap_count\":3,\"sell_swap_count\":0,\"total_fees_sol\":7255000,\"volume_usd\":550000000,\"buy_volume_usd\":550000000,\"sell_volume_usd\":0,\"net_buy_usd\":550000000,\"pool_usd\":null,\"total_fees_usd\":1451000},\"24h\":{\"volume_sol\":3000000000,\"buy_volume_sol\":3000000000,\"sell_volume_sol\":0,\"net_buy_sol\":3000000000,\"price_change_pct\":null,\"swap_count\":3,\"pool_sol\":20000000000,\"buy_swap_count\":3,\"sell_swap_count\":0,\"total_fees_sol\":7255000,\"volume_usd\":550000000,\"buy_volume_usd\":550000000,\"sell_volume_usd\":0,\"net_buy_usd\":550000000,\"pool_usd\":null,\"total_fees_usd\":1451000}},\"total_fees_lifetime_sol\":7275000,\"total_fees_lifetime_usd\":1455000,\"total_tx_count_lifetime\":7,\"lifetime\":{\"swap_count\":7,\"buy_swap_count\":5,\"sell_swap_count\":2,\"volume_sol\":63333335333333333,\"volume_usd\":9500000400000001,\"first_trade_ms\":1764996360000,\"last_trade_ms\":1765000000000},\"slot\":380000000,\"tx_index\":42}}"
+    },
+    {
+      "name": "event.pnl",
+      "frame": "{\"type\":\"event\",\"room\":\"pnl.wallet.8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR\",\"kind\":\"pnl\",\"data\":{\"basis_delta\":{\"sol\":-1003625000,\"usd\":-200725000},\"carry_basis\":{\"sol\":0,\"usd\":0},\"carry_to_mint\":null,\"carry_to_mint_id\":0,\"key\":\"380000150:7|8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR|US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"mint\":\"US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"mint_id\":11,\"oversold\":true,\"realized\":{\"sol\":196375000,\"usd\":39275000},\"slot\":380000150,\"trader\":\"8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR\",\"tx_index\":7,\"unknown_cost\":false,\"version\":9007199254740993,\"without_buy\":false}}"
+    },
+    {
+      "name": "event.pool_created",
+      "frame": "{\"type\":\"event\",\"room\":\"pools.new\",\"kind\":\"pool_created\",\"data\":{\"creator\":\"8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR\",\"decimals\":6,\"dex\":\"pumpfun_amm\",\"initial_base\":1073000000000000,\"initial_quote\":30000000000,\"ix_index\":2,\"key\":\"380000300:4:2\",\"launch\":null,\"mint\":\"US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"mint_created\":true,\"mint_id\":11,\"pool\":\"21nS9Wz9sUTQ6MkcYUtnN8aSfPA26xJJP7zqshfzCzqc\",\"pool_id\":25,\"pool_type\":null,\"quote_mint\":\"YMN9Qj5jPNp7j14VPcML1B6xGgcPWVZUGLFU3Mnyfaf\",\"quote_mint_id\":14834973663119319336,\"signature\":\"AKAh9LUoWFG2sxAMotzmLNpKwPTCiG6Q4YTwAinZMnkvYKPAKVPwYSfoQDp8XLKWzpbCNx66XB1BrcD1ZUPqU39\",\"slot\":380000300,\"token_program\":\"QWmroo4YnnMqYW3cnxWkFdaTxGD3P7vMSzwMHGbUzwF\",\"ts_ms\":1765000120000,\"tx_index\":4}}"
+    },
+    {
+      "name": "event.pool_created.launch",
+      "frame": "{\"type\":\"event\",\"room\":\"pools.new\",\"kind\":\"pool_created\",\"data\":{\"creator\":\"GgBaCs3NCBuZN12kCJgAW63ydqohFkHEdfdEXBPzLHq\",\"decimals\":255,\"dex\":\"meteora_dlmm_pro\",\"initial_base\":null,\"initial_quote\":null,\"ix_index\":1,\"key\":\"380000400:2:1\",\"launch\":{\"activation_point\":380000410,\"activation_type\":\"slot\",\"initial_sqrt_price\":\"18446744073709551616\",\"phases\":[{\"mode\":\"price_target\",\"target_increase_bps\":20000},{\"add_liquidity_point\":380000410,\"mode\":\"time\",\"remove_liquidity_point\":380100000,\"swap_point\":380000410}],\"whitelisted_add_liquidity\":null,\"whitelisted_remove_liquidity\":null,\"whitelisted_swap\":\"GgBaCs3NCBuZN12kCJgAW63ydqohFkHEdfdEXBPzLHq\"},\"mint\":\"swqrv48gsrwpBFbftEwnP2vB4jckpvfGJfXkwaniLCC\",\"mint_created\":false,\"mint_id\":14,\"pool\":\"ws91DX9HBAAxGW77BZs5FogRDwpRtcUpiLBpKdPTfWu\",\"pool_id\":24,\"pool_type\":\"launch\",\"quote_mint\":\"YMN9Qj5jPNp7j14VPcML1B6xGgcPWVZUGLFU3Mnyfaf\",\"quote_mint_id\":14834973663119319336,\"signature\":\"BUguQsv2ZuHus54HAFzjdJHzZBkygAjKhEeYwSG19tUfUyvvz3worsdQCdAXDNjakJHioSiyxhFiDJrm8XpSXRA\",\"slot\":380000400,\"token_program\":null,\"ts_ms\":1765000160000,\"tx_index\":2}}"
+    },
+    {
+      "name": "event.pool_stats",
+      "frame": "{\"type\":\"event\",\"room\":\"stats.pool.cGfHiC6Kgg3FpFZvgwGcswsCRtp4aBP2fzuXRQPizuN\",\"kind\":\"pool_stats\",\"data\":{\"pool\":\"cGfHiC6Kgg3FpFZvgwGcswsCRtp4aBP2fzuXRQPizuN\",\"mint\":\"US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"quote_mint\":\"YMN9Qj5jPNp7j14VPcML1B6xGgcPWVZUGLFU3Mnyfaf\",\"as_of\":\"2025-12-06T05:47:50Z\",\"stats\":{\"1m\":{\"volume_sol\":0,\"buy_volume_sol\":0,\"sell_volume_sol\":0,\"volume_usd\":0,\"buy_volume_usd\":0,\"sell_volume_usd\":0,\"swap_count\":0,\"price_change_pct\":null,\"depth_sol\":null,\"depth_usd\":null},\"5m\":{\"volume_sol\":1000000000,\"buy_volume_sol\":1000000000,\"sell_volume_sol\":0,\"volume_usd\":0,\"buy_volume_usd\":0,\"sell_volume_usd\":0,\"swap_count\":1,\"price_change_pct\":null,\"depth_sol\":null,\"depth_usd\":null},\"30m\":{\"volume_sol\":1000000000,\"buy_volume_sol\":1000000000,\"sell_volume_sol\":0,\"volume_usd\":0,\"buy_volume_usd\":0,\"sell_volume_usd\":0,\"swap_count\":1,\"price_change_pct\":null,\"depth_sol\":null,\"depth_usd\":null},\"1h\":{\"volume_sol\":1000000000,\"buy_volume_sol\":1000000000,\"sell_volume_sol\":0,\"volume_usd\":0,\"buy_volume_usd\":0,\"sell_volume_usd\":0,\"swap_count\":1,\"price_change_pct\":null,\"depth_sol\":null,\"depth_usd\":null},\"6h\":{\"volume_sol\":1000000000,\"buy_volume_sol\":1000000000,\"sell_volume_sol\":0,\"volume_usd\":0,\"buy_volume_usd\":0,\"sell_volume_usd\":0,\"swap_count\":1,\"price_change_pct\":null,\"depth_sol\":null,\"depth_usd\":null},\"12h\":{\"volume_sol\":1000000000,\"buy_volume_sol\":1000000000,\"sell_volume_sol\":0,\"volume_usd\":0,\"buy_volume_usd\":0,\"sell_volume_usd\":0,\"swap_count\":1,\"price_change_pct\":null,\"depth_sol\":null,\"depth_usd\":null},\"24h\":{\"volume_sol\":1000000000,\"buy_volume_sol\":1000000000,\"sell_volume_sol\":0,\"volume_usd\":0,\"buy_volume_usd\":0,\"sell_volume_usd\":0,\"swap_count\":1,\"price_change_pct\":null,\"depth_sol\":null,\"depth_usd\":null}},\"lifetime\":{\"volume_sol\":1000000000,\"buy_volume_sol\":1000000000,\"sell_volume_sol\":0,\"volume_usd\":0,\"buy_volume_usd\":0,\"sell_volume_usd\":0,\"swap_count\":1},\"slot\":380000000,\"tx_index\":42}}"
+    },
+    {
+      "name": "event.pool_update",
+      "frame": "{\"type\":\"event\",\"room\":\"pool.cGfHiC6Kgg3FpFZvgwGcswsCRtp4aBP2fzuXRQPizuN\",\"kind\":\"pool_update\",\"data\":{\"slot\":380000000,\"tx_index\":42,\"ix_index\":3,\"ts_ms\":1765000000000,\"pool\":\"cGfHiC6Kgg3FpFZvgwGcswsCRtp4aBP2fzuXRQPizuN\",\"dex\":\"pumpswap\",\"mint\":\"US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"quote_mint\":\"YMN9Qj5jPNp7j14VPcML1B6xGgcPWVZUGLFU3Mnyfaf\",\"base_reserve\":699965000000000,\"quote_reserve\":21000000000,\"depth\":{\"sol\":20000000000,\"usd\":null},\"price_quote\":3.00015e-8,\"price_sol\":3.00015e-8,\"price_usd\":null,\"swap_fee_bps\":125}}"
+    },
+    {
+      "name": "event.price",
+      "frame": "{\"type\":\"event\",\"room\":\"price.mint.US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"kind\":\"price\",\"data\":{\"slot\":380000000,\"tx_index\":42,\"ix_index\":3,\"ts_ms\":1765000000000,\"mint\":\"US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"pool\":\"cGfHiC6Kgg3FpFZvgwGcswsCRtp4aBP2fzuXRQPizuN\",\"dex\":\"pumpswap\",\"quote_mint\":\"YMN9Qj5jPNp7j14VPcML1B6xGgcPWVZUGLFU3Mnyfaf\",\"basis\":\"reference\",\"price_quote\":3.00015e-8,\"price_sol\":3.00015e-8,\"price_usd\":null}}"
+    },
+    {
+      "name": "event.price.mint_pools.1",
+      "frame": "{\"type\":\"event\",\"room\":\"price.mint.US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx.pools\",\"kind\":\"price\",\"data\":{\"slot\":380000000,\"tx_index\":42,\"ix_index\":3,\"ts_ms\":1765000000000,\"mint\":\"US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"pool\":\"cGfHiC6Kgg3FpFZvgwGcswsCRtp4aBP2fzuXRQPizuN\",\"dex\":\"pumpswap\",\"quote_mint\":\"YMN9Qj5jPNp7j14VPcML1B6xGgcPWVZUGLFU3Mnyfaf\",\"basis\":\"pool\",\"price_quote\":null,\"price_sol\":3.00015e-8,\"price_usd\":null}}"
+    },
+    {
+      "name": "event.price.mint_pools.2",
+      "frame": "{\"type\":\"event\",\"room\":\"price.mint.US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx.pools\",\"kind\":\"price\",\"data\":{\"slot\":380000151,\"tx_index\":9,\"ix_index\":2,\"ts_ms\":1765000062000,\"mint\":\"US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"pool\":\"k7FaK87WHGVXzkaoHb7CdVPgkKDQhZ29VLDeBVbDfYn\",\"dex\":\"raydium_cpmm\",\"quote_mint\":\"p2Yicb86aZig616Eav2VWG9vuXR5mEqhtzshZYBxzsV\",\"basis\":\"pool\",\"price_quote\":null,\"price_sol\":null,\"price_usd\":null}}"
+    },
+    {
+      "name": "event.price.pool",
+      "frame": "{\"type\":\"event\",\"room\":\"price.pool.cGfHiC6Kgg3FpFZvgwGcswsCRtp4aBP2fzuXRQPizuN\",\"kind\":\"price\",\"data\":{\"slot\":380000000,\"tx_index\":42,\"ix_index\":3,\"ts_ms\":1765000000000,\"mint\":\"US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"pool\":\"cGfHiC6Kgg3FpFZvgwGcswsCRtp4aBP2fzuXRQPizuN\",\"dex\":\"pumpswap\",\"quote_mint\":\"YMN9Qj5jPNp7j14VPcML1B6xGgcPWVZUGLFU3Mnyfaf\",\"basis\":\"pool\",\"price_quote\":3.00015e-8,\"price_sol\":3.00015e-8,\"price_usd\":null}}"
+    },
+    {
+      "name": "event.price.pool.timed",
+      "frame": "{\"type\":\"event\",\"room\":\"price.pool.cGfHiC6Kgg3FpFZvgwGcswsCRtp4aBP2fzuXRQPizuN\",\"kind\":\"price\",\"data\":{\"slot\":380000000,\"tx_index\":42,\"ix_index\":3,\"ts_ms\":1765000000000,\"mint\":\"US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"pool\":\"cGfHiC6Kgg3FpFZvgwGcswsCRtp4aBP2fzuXRQPizuN\",\"dex\":\"pumpswap\",\"quote_mint\":\"YMN9Qj5jPNp7j14VPcML1B6xGgcPWVZUGLFU3Mnyfaf\",\"basis\":\"pool\",\"price_quote\":3.00015e-8,\"price_sol\":3.00015e-8,\"price_usd\":null},\"t\":{\"ingest_us\":null,\"ingest_err_us\":null,\"fanout_us\":1765000070000000}}"
+    },
+    {
+      "name": "event.safety",
+      "frame": "{\"type\":\"event\",\"room\":\"safety.mint.US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"kind\":\"safety\",\"data\":{\"account\":null,\"amount\":0,\"authority_type\":\"mint\",\"ix_index\":2,\"key\":\"380000300:4:2\",\"kind\":\"authority_change\",\"mint\":\"US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"mint_id\":11,\"new_authority\":null,\"signature\":\"AKAh9LUoWFG2sxAMotzmLNpKwPTCiG6Q4YTwAinZMnkvYKPAKVPwYSfoQDp8XLKWzpbCNx66XB1BrcD1ZUPqU39\",\"signer\":\"21nS9Wz9sUTQ6MkcYUtnN8aSfPA26xJJP7zqshfzCzqc\",\"slot\":380000300,\"ts_ms\":1765000120000,\"tx_index\":4}}"
+    },
+    {
+      "name": "event.token_update",
+      "frame": "{\"type\":\"event\",\"room\":\"token.US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"kind\":\"token_update\",\"data\":{\"slot\":380000151,\"tx_index\":9,\"ix_index\":2,\"ts_ms\":1765000062000,\"mint\":\"US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"pool\":\"k7FaK87WHGVXzkaoHb7CdVPgkKDQhZ29VLDeBVbDfYn\",\"reference_pool\":\"cGfHiC6Kgg3FpFZvgwGcswsCRtp4aBP2fzuXRQPizuN\",\"price_sol\":3.00015e-8,\"price_usd\":null,\"market_cap_sol\":30.0015,\"market_cap_usd\":null,\"liquidity_sol\":40,\"liquidity_usd\":0}}"
+    },
+    {
+      "name": "event.trade",
+      "frame": "{\"type\":\"event\",\"room\":\"trades.mint.US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"kind\":\"trade\",\"data\":{\"arb\":null,\"attribution\":\"signer\",\"carry_from_mint\":null,\"carry_from_mint_id\":0,\"cashback_accrued\":{\"sol\":500000,\"usd\":100000},\"costs\":{\"base_fee\":{\"sol\":5000,\"usd\":1000},\"cashback_on_top\":{\"sol\":0,\"usd\":0},\"dex_fee\":{\"sol\":2500000,\"usd\":500000},\"payer\":\"8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR\",\"platform\":\"axiom\",\"platform_fee\":{\"sol\":1000000,\"usd\":200000},\"priority_fee\":{\"sol\":20000,\"usd\":4000},\"rent_paid\":{\"sol\":2039280,\"usd\":407856},\"rent_refunded\":{\"sol\":0,\"usd\":0},\"tip\":{\"sol\":100000,\"usd\":20000},\"tip_service\":\"jito\",\"topup\":{\"sol\":0,\"usd\":0}},\"counter_amount\":1000000000,\"counter_mint\":\"YMN9Qj5jPNp7j14VPcML1B6xGgcPWVZUGLFU3Mnyfaf\",\"counter_mint_id\":12,\"decimals\":6,\"fees\":{\"sol\":3625000,\"usd\":725000},\"flags\":0,\"is_arb\":false,\"key\":\"380000000:42|8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR|US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"kind\":\"buy\",\"mint\":\"US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"mint_id\":11,\"price_age_ms\":0,\"price_source\":\"money\",\"primary_pool\":\"cGfHiC6Kgg3FpFZvgwGcswsCRtp4aBP2fzuXRQPizuN\",\"primary_pool_id\":21,\"qty\":35000000000,\"realized\":{\"sol\":0,\"usd\":0},\"route\":[{\"mint_in_id\":12,\"mint_out_id\":11,\"pool_id\":21}],\"signature\":\"4VZdodJgBy6dxMgm45zusmRzrPvKtiumu5YrK9RLPJADpzeJzgebxHsoQD4B58FCFS6aGUufKZka56xFiBGpB94\",\"slot\":380000000,\"sol_post_lamports\":4210000000,\"sol_usd\":200.0,\"trader\":\"8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR\",\"ts_ms\":1765000000000,\"tx_index\":42,\"v_source\":\"money_leg\",\"value\":{\"sol\":1000000000,\"usd\":200000000},\"wsol_post_lamports\":0}}"
+    },
+    {
+      "name": "event.trade.arb",
+      "frame": "{\"type\":\"event\",\"room\":\"arbs\",\"kind\":\"trade\",\"data\":{\"arb\":{\"funding\":{\"sol\":10000,\"usd\":null},\"gross\":{\"sol\":180000,\"usd\":null},\"kind\":\"cycle\",\"notional\":{\"sol\":34285714,\"usd\":null},\"pools\":2,\"priced\":true,\"take_home\":{\"sol\":170000,\"usd\":null}},\"attribution\":\"signer\",\"carry_from_mint\":null,\"carry_from_mint_id\":0,\"cashback_accrued\":{\"sol\":0,\"usd\":null},\"costs\":{\"base_fee\":{\"sol\":5000,\"usd\":1000},\"cashback_on_top\":{\"sol\":0,\"usd\":0},\"dex_fee\":{\"sol\":2500000,\"usd\":500000},\"payer\":\"GgBaCs3NCBuZN12kCJgAW63ydqohFkHEdfdEXBPzLHq\",\"platform\":\"axiom\",\"platform_fee\":{\"sol\":1000000,\"usd\":200000},\"priority_fee\":{\"sol\":20000,\"usd\":4000},\"rent_paid\":{\"sol\":2039280,\"usd\":407856},\"rent_refunded\":{\"sol\":0,\"usd\":0},\"tip\":{\"sol\":100000,\"usd\":20000},\"tip_service\":\"jito\",\"topup\":{\"sol\":0,\"usd\":0}},\"counter_amount\":34285714,\"counter_mint\":\"YMN9Qj5jPNp7j14VPcML1B6xGgcPWVZUGLFU3Mnyfaf\",\"counter_mint_id\":12,\"decimals\":6,\"fees\":{\"sol\":25000,\"usd\":null},\"flags\":4,\"is_arb\":true,\"key\":\"380000000:42|GgBaCs3NCBuZN12kCJgAW63ydqohFkHEdfdEXBPzLHq|US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"kind\":\"arb\",\"mint\":\"US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"mint_id\":11,\"price_age_ms\":400,\"price_source\":\"pool\",\"primary_pool\":\"gBxS1f6uyyGPuW5MzGBukidSb71jdsCb5fZaoSzULE5\",\"primary_pool_id\":22,\"qty\":-1200000000,\"realized\":null,\"route\":[{\"mint_in_id\":11,\"mint_out_id\":12,\"pool_id\":22},{\"mint_in_id\":12,\"mint_out_id\":11,\"pool_id\":21}],\"signature\":\"4VZdodJgBy6dxMgm45zusmRzrPvKtiumu5YrK9RLPJADpzeJzgebxHsoQD4B58FCFS6aGUufKZka56xFiBGpB94\",\"slot\":380000000,\"sol_post_lamports\":91000000,\"sol_usd\":200.0,\"trader\":\"GgBaCs3NCBuZN12kCJgAW63ydqohFkHEdfdEXBPzLHq\",\"ts_ms\":1765000000000,\"tx_index\":42,\"v_source\":\"instant\",\"value\":{\"sol\":34285714,\"usd\":null},\"wsol_post_lamports\":3000000}}"
+    },
+    {
+      "name": "event.trade.timed",
+      "frame": "{\"type\":\"event\",\"room\":\"trades.mint.US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"kind\":\"trade\",\"data\":{\"arb\":null,\"attribution\":\"signer\",\"carry_from_mint\":null,\"carry_from_mint_id\":0,\"cashback_accrued\":{\"sol\":500000,\"usd\":100000},\"costs\":{\"base_fee\":{\"sol\":5000,\"usd\":1000},\"cashback_on_top\":{\"sol\":0,\"usd\":0},\"dex_fee\":{\"sol\":2500000,\"usd\":500000},\"payer\":\"8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR\",\"platform\":\"axiom\",\"platform_fee\":{\"sol\":1000000,\"usd\":200000},\"priority_fee\":{\"sol\":20000,\"usd\":4000},\"rent_paid\":{\"sol\":2039280,\"usd\":407856},\"rent_refunded\":{\"sol\":0,\"usd\":0},\"tip\":{\"sol\":100000,\"usd\":20000},\"tip_service\":\"jito\",\"topup\":{\"sol\":0,\"usd\":0}},\"counter_amount\":1000000000,\"counter_mint\":\"YMN9Qj5jPNp7j14VPcML1B6xGgcPWVZUGLFU3Mnyfaf\",\"counter_mint_id\":12,\"decimals\":6,\"fees\":{\"sol\":3625000,\"usd\":725000},\"flags\":0,\"is_arb\":false,\"key\":\"380000500:42|8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR|US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"kind\":\"buy\",\"mint\":\"US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"mint_id\":11,\"price_age_ms\":0,\"price_source\":\"money\",\"primary_pool\":\"cGfHiC6Kgg3FpFZvgwGcswsCRtp4aBP2fzuXRQPizuN\",\"primary_pool_id\":21,\"qty\":35000000000,\"realized\":{\"sol\":0,\"usd\":0},\"route\":[{\"mint_in_id\":12,\"mint_out_id\":11,\"pool_id\":21}],\"signature\":\"4VZdodJgBy6dxMgm45zusmRzrPvKtiumu5YrK9RLPJADpzeJzgebxHsoQD4B58FCFS6aGUufKZka56xFiBGpB94\",\"slot\":380000500,\"sol_post_lamports\":4210000000,\"sol_usd\":200.0,\"trader\":\"8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR\",\"ts_ms\":1765000000000,\"tx_index\":42,\"v_source\":\"money_leg\",\"value\":{\"sol\":1000000000,\"usd\":200000000},\"wsol_post_lamports\":0},\"t\":{\"ingest_us\":1765000000120000,\"ingest_err_us\":null,\"fanout_us\":1765000300000000}}"
+    },
+    {
+      "name": "event.trade.timed.measured",
+      "frame": "{\"type\":\"event\",\"room\":\"trades.mint.US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"kind\":\"trade\",\"data\":{\"arb\":null,\"attribution\":\"signer\",\"carry_from_mint\":null,\"carry_from_mint_id\":0,\"cashback_accrued\":{\"sol\":500000,\"usd\":100000},\"costs\":{\"base_fee\":{\"sol\":5000,\"usd\":1000},\"cashback_on_top\":{\"sol\":0,\"usd\":0},\"dex_fee\":{\"sol\":2500000,\"usd\":500000},\"payer\":\"8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR\",\"platform\":\"axiom\",\"platform_fee\":{\"sol\":1000000,\"usd\":200000},\"priority_fee\":{\"sol\":20000,\"usd\":4000},\"rent_paid\":{\"sol\":2039280,\"usd\":407856},\"rent_refunded\":{\"sol\":0,\"usd\":0},\"tip\":{\"sol\":100000,\"usd\":20000},\"tip_service\":\"jito\",\"topup\":{\"sol\":0,\"usd\":0}},\"counter_amount\":1000000000,\"counter_mint\":\"YMN9Qj5jPNp7j14VPcML1B6xGgcPWVZUGLFU3Mnyfaf\",\"counter_mint_id\":12,\"decimals\":6,\"fees\":{\"sol\":3625000,\"usd\":725000},\"flags\":0,\"is_arb\":false,\"key\":\"380000501:42|8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR|US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"kind\":\"buy\",\"mint\":\"US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"mint_id\":11,\"price_age_ms\":0,\"price_source\":\"money\",\"primary_pool\":\"cGfHiC6Kgg3FpFZvgwGcswsCRtp4aBP2fzuXRQPizuN\",\"primary_pool_id\":21,\"qty\":35000000000,\"realized\":{\"sol\":0,\"usd\":0},\"route\":[{\"mint_in_id\":12,\"mint_out_id\":11,\"pool_id\":21}],\"signature\":\"4VZdodJgBy6dxMgm45zusmRzrPvKtiumu5YrK9RLPJADpzeJzgebxHsoQD4B58FCFS6aGUufKZka56xFiBGpB94\",\"slot\":380000501,\"sol_post_lamports\":4210000000,\"sol_usd\":200.0,\"trader\":\"8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR\",\"ts_ms\":1765000000000,\"tx_index\":42,\"v_source\":\"money_leg\",\"value\":{\"sol\":1000000000,\"usd\":200000000},\"wsol_post_lamports\":0},\"t\":{\"ingest_us\":1765000000119350,\"ingest_err_us\":50,\"fanout_us\":1765000300000000}}"
+    },
+    {
+      "name": "event.trade.timed.unstamped",
+      "frame": "{\"type\":\"event\",\"room\":\"trades.mint.US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"kind\":\"trade\",\"data\":{\"arb\":null,\"attribution\":\"signer\",\"carry_from_mint\":null,\"carry_from_mint_id\":0,\"cashback_accrued\":{\"sol\":500000,\"usd\":100000},\"costs\":{\"base_fee\":{\"sol\":5000,\"usd\":1000},\"cashback_on_top\":{\"sol\":0,\"usd\":0},\"dex_fee\":{\"sol\":2500000,\"usd\":500000},\"payer\":\"8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR\",\"platform\":\"axiom\",\"platform_fee\":{\"sol\":1000000,\"usd\":200000},\"priority_fee\":{\"sol\":20000,\"usd\":4000},\"rent_paid\":{\"sol\":2039280,\"usd\":407856},\"rent_refunded\":{\"sol\":0,\"usd\":0},\"tip\":{\"sol\":100000,\"usd\":20000},\"tip_service\":\"jito\",\"topup\":{\"sol\":0,\"usd\":0}},\"counter_amount\":1000000000,\"counter_mint\":\"YMN9Qj5jPNp7j14VPcML1B6xGgcPWVZUGLFU3Mnyfaf\",\"counter_mint_id\":12,\"decimals\":6,\"fees\":{\"sol\":3625000,\"usd\":725000},\"flags\":0,\"is_arb\":false,\"key\":\"380000502:42|8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR|US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"kind\":\"buy\",\"mint\":\"US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"mint_id\":11,\"price_age_ms\":0,\"price_source\":\"money\",\"primary_pool\":\"cGfHiC6Kgg3FpFZvgwGcswsCRtp4aBP2fzuXRQPizuN\",\"primary_pool_id\":21,\"qty\":35000000000,\"realized\":{\"sol\":0,\"usd\":0},\"route\":[{\"mint_in_id\":12,\"mint_out_id\":11,\"pool_id\":21}],\"signature\":\"4VZdodJgBy6dxMgm45zusmRzrPvKtiumu5YrK9RLPJADpzeJzgebxHsoQD4B58FCFS6aGUufKZka56xFiBGpB94\",\"slot\":380000502,\"sol_post_lamports\":4210000000,\"sol_usd\":200.0,\"trader\":\"8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR\",\"ts_ms\":1765000000000,\"tx_index\":42,\"v_source\":\"money_leg\",\"value\":{\"sol\":1000000000,\"usd\":200000000},\"wsol_post_lamports\":0},\"t\":{\"ingest_us\":null,\"ingest_err_us\":null,\"fanout_us\":1765000300000000}}"
+    },
+    {
+      "name": "event.transfer",
+      "frame": "{\"type\":\"event\",\"room\":\"transfers.mint.US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"kind\":\"transfer\",\"data\":{\"amount\":12500000000,\"from_account\":\"2RJD1KnDRGEkvuFfAGrJ7PD28LRE9LRDjZznDywagzmr\",\"from_owner\":\"8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR\",\"key\":\"380000600:13:0\",\"kind\":\"transfer\",\"mint\":\"US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"mint_id\":11,\"ordinal\":0,\"same_owner\":false,\"signature\":\"DojKwxnUhDMfqJr7ryzgD9FKnnNXbz1Axd1nUsCtk5v9NK2UKB3YVjYboRsJbTZiFFgmeRzkqjkkviAGGefeeBC\",\"slot\":380000600,\"to_account\":\"2VDW9dFE1ZXz4zWAbaBDQFynNVdRpQ73HyfSHMzBSL6Z\",\"to_owner\":\"29d2S7vB453rNYFdR5Ycwt7y9haRT5fwVwL9zTmBhfV2\",\"ts_ms\":1765000240000,\"tx_index\":13}}"
+    },
+    {
+      "name": "event.transfer.mint",
+      "frame": "{\"type\":\"event\",\"room\":\"transfers.mint.US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"kind\":\"transfer\",\"data\":{\"amount\":1000000000000000,\"from_account\":null,\"from_owner\":null,\"key\":\"380000300:4:0\",\"kind\":\"mint\",\"mint\":\"US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"mint_id\":11,\"ordinal\":0,\"same_owner\":false,\"signature\":\"AKAh9LUoWFG2sxAMotzmLNpKwPTCiG6Q4YTwAinZMnkvYKPAKVPwYSfoQDp8XLKWzpbCNx66XB1BrcD1ZUPqU39\",\"slot\":380000300,\"to_account\":\"2MNus2KCpxwXnp19iyXNpWSFtBD2UGjQBAL8AbtywfT9\",\"to_owner\":\"21nS9Wz9sUTQ6MkcYUtnN8aSfPA26xJJP7zqshfzCzqc\",\"ts_ms\":1765000120000,\"tx_index\":4}}"
+    },
+    {
+      "name": "event.volume",
+      "frame": "{\"type\":\"event\",\"room\":\"volume.mint.US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"kind\":\"volume\",\"data\":{\"mint\":\"US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"pool\":null,\"as_of\":\"2025-12-06T05:47:50Z\",\"windows\":{\"1m\":{\"volume_sol\":0,\"buy_volume_sol\":0,\"sell_volume_sol\":0,\"volume_usd\":0,\"buy_volume_usd\":0,\"sell_volume_usd\":0,\"swap_count\":0},\"5m\":{\"volume_sol\":3000000000,\"buy_volume_sol\":3000000000,\"sell_volume_sol\":0,\"volume_usd\":550000000,\"buy_volume_usd\":550000000,\"sell_volume_usd\":0,\"swap_count\":3},\"30m\":{\"volume_sol\":3000000000,\"buy_volume_sol\":3000000000,\"sell_volume_sol\":0,\"volume_usd\":550000000,\"buy_volume_usd\":550000000,\"sell_volume_usd\":0,\"swap_count\":3},\"1h\":{\"volume_sol\":3000000000,\"buy_volume_sol\":3000000000,\"sell_volume_sol\":0,\"volume_usd\":550000000,\"buy_volume_usd\":550000000,\"sell_volume_usd\":0,\"swap_count\":3},\"6h\":{\"volume_sol\":3000000000,\"buy_volume_sol\":3000000000,\"sell_volume_sol\":0,\"volume_usd\":550000000,\"buy_volume_usd\":550000000,\"sell_volume_usd\":0,\"swap_count\":3},\"12h\":{\"volume_sol\":3000000000,\"buy_volume_sol\":3000000000,\"sell_volume_sol\":0,\"volume_usd\":550000000,\"buy_volume_usd\":550000000,\"sell_volume_usd\":0,\"swap_count\":3},\"24h\":{\"volume_sol\":3000000000,\"buy_volume_sol\":3000000000,\"sell_volume_sol\":0,\"volume_usd\":550000000,\"buy_volume_usd\":550000000,\"sell_volume_usd\":0,\"swap_count\":3}},\"slot\":380000000,\"tx_index\":42}}"
+    },
+    {
+      "name": "event.volume.pool",
+      "frame": "{\"type\":\"event\",\"room\":\"volume.pool.cGfHiC6Kgg3FpFZvgwGcswsCRtp4aBP2fzuXRQPizuN\",\"kind\":\"volume\",\"data\":{\"mint\":null,\"pool\":\"cGfHiC6Kgg3FpFZvgwGcswsCRtp4aBP2fzuXRQPizuN\",\"as_of\":\"2025-12-06T05:47:50Z\",\"windows\":{\"1m\":{\"volume_sol\":0,\"buy_volume_sol\":0,\"sell_volume_sol\":0,\"volume_usd\":0,\"buy_volume_usd\":0,\"sell_volume_usd\":0,\"swap_count\":0},\"5m\":{\"volume_sol\":1000000000,\"buy_volume_sol\":1000000000,\"sell_volume_sol\":0,\"volume_usd\":0,\"buy_volume_usd\":0,\"sell_volume_usd\":0,\"swap_count\":1},\"30m\":{\"volume_sol\":1000000000,\"buy_volume_sol\":1000000000,\"sell_volume_sol\":0,\"volume_usd\":0,\"buy_volume_usd\":0,\"sell_volume_usd\":0,\"swap_count\":1},\"1h\":{\"volume_sol\":1000000000,\"buy_volume_sol\":1000000000,\"sell_volume_sol\":0,\"volume_usd\":0,\"buy_volume_usd\":0,\"sell_volume_usd\":0,\"swap_count\":1},\"6h\":{\"volume_sol\":1000000000,\"buy_volume_sol\":1000000000,\"sell_volume_sol\":0,\"volume_usd\":0,\"buy_volume_usd\":0,\"sell_volume_usd\":0,\"swap_count\":1},\"12h\":{\"volume_sol\":1000000000,\"buy_volume_sol\":1000000000,\"sell_volume_sol\":0,\"volume_usd\":0,\"buy_volume_usd\":0,\"sell_volume_usd\":0,\"swap_count\":1},\"24h\":{\"volume_sol\":1000000000,\"buy_volume_sol\":1000000000,\"sell_volume_sol\":0,\"volume_usd\":0,\"buy_volume_usd\":0,\"sell_volume_usd\":0,\"swap_count\":1}},\"slot\":380000000,\"tx_index\":42}}"
+    },
+    {
+      "name": "gap",
+      "frame": "{\"type\":\"gap\",\"source\":\"trades\",\"rooms\":[\"trades.mint.US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\"],\"last\":{\"slot\":380000502,\"tx_index\":42},\"next\":{\"slot\":380000504,\"tx_index\":42}}"
+    },
+    {
+      "name": "joined",
+      "frame": "{\"type\":\"joined\",\"id\":\"j1\",\"rooms\":[{\"room\":\"trades.mint.US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"class\":\"bulk\",\"kind\":\"trade\",\"from\":null},{\"room\":\"arbs\",\"class\":\"bulk\",\"kind\":\"trade\",\"from\":null},{\"room\":\"legs.mint.US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"class\":\"bulk\",\"kind\":\"leg\",\"from\":null},{\"room\":\"pnl.wallet.8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR\",\"class\":\"bulk\",\"kind\":\"pnl\",\"from\":null},{\"room\":\"pools.new\",\"class\":\"discovery\",\"kind\":\"pool_created\",\"from\":null},{\"room\":\"tokens.graduated\",\"class\":\"discovery\",\"kind\":\"graduation\",\"from\":null},{\"room\":\"liquidity.mint.US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"class\":\"bulk\",\"kind\":\"liquidity\",\"from\":null},{\"room\":\"transfers.mint.US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"class\":\"bulk\",\"kind\":\"transfer\",\"from\":null},{\"room\":\"safety.mint.US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"class\":\"discovery\",\"kind\":\"safety\",\"from\":null},{\"room\":\"firehose.trades\",\"class\":\"bulk\",\"kind\":\"trade\",\"from\":null}],\"refused\":[]}"
+    },
+    {
+      "name": "joined.from",
+      "frame": "{\"type\":\"joined\",\"id\":\"j6\",\"rooms\":[{\"room\":\"trades.pool.cGfHiC6Kgg3FpFZvgwGcswsCRtp4aBP2fzuXRQPizuN\",\"class\":\"bulk\",\"kind\":\"trade\",\"from\":{\"slot\":380000000,\"tx_index\":42}}],\"refused\":[]}"
+    },
+    {
+      "name": "joined.refused.capacity",
+      "frame": "{\"type\":\"joined\",\"id\":\"j1\",\"rooms\":[{\"room\":\"arbs\",\"class\":\"bulk\",\"kind\":\"trade\",\"from\":null}],\"refused\":[{\"room\":\"trades.mint.US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"code\":\"CAPACITY\",\"message\":\"the server holds as many rooms as it can serve now\"}]}"
+    },
+    {
+      "name": "joined.refused.firehose",
+      "frame": "{\"type\":\"joined\",\"id\":\"j5\",\"rooms\":[],\"refused\":[{\"room\":\"firehose.legs\",\"code\":\"FIREHOSE_NOT_IN_PLAN\",\"message\":\"this stream's plan has no firehose access\"}]}"
+    },
+    {
+      "name": "joined.refused.plan",
+      "frame": "{\"type\":\"joined\",\"id\":\"j4\",\"rooms\":[{\"room\":\"arbs\",\"class\":\"bulk\",\"kind\":\"trade\",\"from\":null}],\"refused\":[{\"room\":\"trades.mint.US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"code\":\"ROOM_LIMIT\",\"message\":\"this stream already holds the 1 rooms its plan allows\"}]}"
+    },
+    {
+      "name": "joined.refused.room",
+      "frame": "{\"type\":\"joined\",\"id\":\"j2\",\"rooms\":[],\"refused\":[{\"room\":\"trades.mint.nope\",\"code\":\"INVALID_ROOM\",\"message\":\"\\\"nope\\\" is not a base58 mint address\"},{\"room\":\"price.mint.US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"code\":\"ROOM_UNAVAILABLE\",\"message\":\"this room is not served\"}]}"
+    },
+    {
+      "name": "joined.refused.seats",
+      "frame": "{\"type\":\"joined\",\"id\":\"j3\",\"rooms\":[],\"refused\":[{\"room\":\"firehose.legs\",\"code\":\"FIREHOSE_SEATS_FULL\",\"message\":\"every firehose seat is taken\"}]}"
+    },
+    {
+      "name": "left",
+      "frame": "{\"type\":\"left\",\"id\":\"l2\",\"rooms\":[\"trades.mint.US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"arbs\",\"legs.mint.US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"pnl.wallet.8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR\",\"pools.new\",\"tokens.graduated\",\"liquidity.mint.US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"transfers.mint.US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"safety.mint.US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"firehose.trades\",\"trades.pool.cGfHiC6Kgg3FpFZvgwGcswsCRtp4aBP2fzuXRQPizuN\"]}"
+    },
+    {
+      "name": "pong",
+      "frame": "{\"type\":\"pong\",\"id\":\"p1\",\"t0_us\":1765000299000000,\"recv_us\":1765000300000000,\"send_us\":1765000300000000,\"slot\":380000600}"
+    },
+    {
+      "name": "pong.bare",
+      "frame": "{\"type\":\"pong\",\"t0_us\":null,\"recv_us\":1765000300000000,\"send_us\":1765000300000000,\"slot\":380000600}"
+    },
+    {
+      "name": "usage",
+      "frame": "{\"type\":\"usage\",\"mode\":\"shadow\",\"from_ms\":1765000300000,\"to_ms\":1765000360000,\"bytes\":{\"bulk\":13224,\"conflated\":0,\"discovery\":2876},\"credits\":300,\"credits_remaining\":5000000,\"month_bytes\":null}"
+    },
+    {
+      "name": "usage.enforce",
+      "frame": "{\"type\":\"usage\",\"mode\":\"enforce\",\"from_ms\":1765000300000,\"to_ms\":1765000360000,\"bytes\":{\"bulk\":1609,\"conflated\":0,\"discovery\":0},\"credits\":1,\"credits_remaining\":4999999,\"month_bytes\":1609}"
+    },
+    {
+      "name": "welcome",
+      "frame": "{\"type\":\"welcome\",\"connection_id\":\"0193b7c0-5a3e-7c41-9a8e-5f2d4c6b8a10\",\"limits\":{\"max_rooms\":20,\"max_rooms_per_message\":100,\"queue_messages\":4096,\"queue_bytes\":8388608,\"max_client_message_bytes\":16384,\"client_messages_per_second\":20,\"conflation_ms\":250,\"ping_interval_ms\":3600000,\"firehose\":true},\"metering\":{\"mode\":\"shadow\",\"credits_per_mb\":1000,\"multipliers\":{\"bulk\":1,\"conflated\":10,\"discovery\":100},\"monthly_mb_cap\":null},\"compression\":\"none\",\"timing\":false,\"server_time_ms\":1765000300000}"
+    },
+    {
+      "name": "welcome.enforce",
+      "frame": "{\"type\":\"welcome\",\"connection_id\":\"0193b7c0-5a3e-7c41-9a8e-5f2d4c6b8a10\",\"limits\":{\"max_rooms\":5,\"max_rooms_per_message\":100,\"queue_messages\":4096,\"queue_bytes\":8388608,\"max_client_message_bytes\":16384,\"client_messages_per_second\":20,\"conflation_ms\":250,\"ping_interval_ms\":3600000,\"firehose\":false},\"metering\":{\"mode\":\"enforce\",\"credits_per_mb\":1000,\"multipliers\":{\"bulk\":1,\"conflated\":10,\"discovery\":100},\"monthly_mb_cap\":100},\"compression\":\"none\",\"timing\":false,\"server_time_ms\":1765000300000}"
+    },
+    {
+      "name": "welcome.timing",
+      "frame": "{\"type\":\"welcome\",\"connection_id\":\"0193b7c0-5a3e-7c41-9a8e-5f2d4c6b8a10\",\"limits\":{\"max_rooms\":20,\"max_rooms_per_message\":100,\"queue_messages\":4096,\"queue_bytes\":8388608,\"max_client_message_bytes\":16384,\"client_messages_per_second\":20,\"conflation_ms\":250,\"ping_interval_ms\":3600000,\"firehose\":true},\"metering\":{\"mode\":\"shadow\",\"credits_per_mb\":1000,\"multipliers\":{\"bulk\":1,\"conflated\":10,\"discovery\":100},\"monthly_mb_cap\":null},\"compression\":\"none\",\"timing\":true,\"server_time_ms\":1765000300000}"
+    }
+  ],
+  "closes": [
+    {
+      "close": 1000,
+      "meaning": "The client closed the connection.",
+      "action": "final"
+    },
+    {
+      "close": 1001,
+      "meaning": "The server is restarting.",
+      "action": "reconnect"
+    },
+    {
+      "close": 1005,
+      "meaning": "The connection ended with a close frame that carried no status; WebSocket APIs report it as `1005`.",
+      "action": "reconnect"
+    },
+    {
+      "close": 1006,
+      "meaning": "The connection ended without a close frame, or the client closed one it found dead.",
+      "action": "reconnect"
+    },
+    {
+      "close": 1009,
+      "meaning": "A client message was larger than `welcome.limits.max_client_message_bytes`.",
+      "action": "final"
+    },
+    {
+      "close": 1011,
+      "meaning": "The server hit an internal error.",
+      "action": "reconnect"
+    },
+    {
+      "close": 1012,
+      "meaning": "A proxy in front of the server is restarting.",
+      "action": "wait"
+    },
+    {
+      "close": 1013,
+      "meaning": "The server is at capacity, or too many connections are waiting to authenticate, on the server or from the client's address.",
+      "action": "wait"
+    },
+    {
+      "close": 1014,
+      "meaning": "A proxy in front of the server answered for a gateway that is down.",
+      "action": "wait"
+    },
+    {
+      "close": 4001,
+      "codes": [
+        "AUTH_REQUIRED"
+      ],
+      "meaning": "No `auth` message arrived within the authentication deadline, or a connection without an `Authorization` header sent another message first.",
+      "action": "final"
+    },
+    {
+      "close": 4002,
+      "codes": [
+        "UNAUTHENTICATED"
+      ],
+      "meaning": "The api token is unknown, expired, revoked or deleted.",
+      "action": "final"
+    },
+    {
+      "close": 4003,
+      "codes": [
+        "MISSING_SCOPE",
+        "CREDENTIAL_NOT_ALLOWED",
+        "ACCOUNT_INACTIVE",
+        "STREAMS_NOT_IN_PLAN"
+      ],
+      "meaning": "The credential may not stream: it lacks `stream:read`, is no api token, belongs to an inactive account, or its plan has no streams.",
+      "action": "final"
+    },
+    {
+      "close": 4004,
+      "codes": [
+        "STREAM_LIMIT"
+      ],
+      "meaning": "The account already holds every stream its plan allows.",
+      "action": "final",
+      "except": {
+        "when": "after a connection that ended without a close frame, until `welcome.limits.ping_interval_ms` plus the 60-second ping timeout has passed since the drop",
+        "action": "wait"
+      }
+    },
+    {
+      "close": 4005,
+      "codes": [
+        "CREDIT_EXHAUSTED"
+      ],
+      "meaning": "The account's api credits are exhausted.",
+      "action": "final"
+    },
+    {
+      "close": 4006,
+      "codes": [
+        "MONTHLY_CAP"
+      ],
+      "meaning": "The plan's monthly data cap is reached.",
+      "action": "final"
+    },
+    {
+      "close": 4007,
+      "codes": [
+        "LIMITS_REDUCED"
+      ],
+      "meaning": "A plan change left the stream above the plan's new limits: its streams, its rooms per stream, or a firehose the plan no longer has.",
+      "action": "final"
+    },
+    {
+      "close": 4008,
+      "codes": [
+        "SLOW_CONSUMER"
+      ],
+      "meaning": "The client read too slowly: its queue passed `welcome.limits.queue_messages` or `welcome.limits.queue_bytes`, a write to it passed its deadline, or the server's queued data for all streams passed its bound and this stream was the furthest behind.",
+      "action": "reconnect"
+    },
+    {
+      "close": 4009,
+      "codes": [
+        "PROTOCOL_ERROR"
+      ],
+      "meaning": "The client sent a message the protocol does not allow: no JSON object with a type, an unknown type, or a second `auth`.",
+      "action": "final"
+    },
+    {
+      "close": 4010,
+      "codes": [
+        "RATE_LIMITED"
+      ],
+      "meaning": "The client sent more than `welcome.limits.client_messages_per_second` messages a second, or a burst of more than 40.",
+      "action": "final"
+    },
+    {
+      "close": 4011,
+      "codes": [
+        "PING_TIMEOUT"
+      ],
+      "meaning": "The client did not answer the server's WebSocket ping within 60 seconds.",
+      "action": "reconnect"
+    },
+    {
+      "close": 4012,
+      "codes": [
+        "EGRESS_LIMIT"
+      ],
+      "meaning": "The account's streams on one server sent more than the operator's cap, or that server's outbound data passed its budget while the account's streams had the highest rate.",
+      "action": "final"
+    },
+    {
+      "close": 4013,
+      "codes": [
+        "REPLACED"
+      ],
+      "meaning": "Another connection of the account named this one in `replaces` and took its place.",
+      "action": "final"
+    },
+    {
+      "http": "429",
+      "meaning": "Too many connection attempts from the client's address.",
+      "action": "wait"
+    },
+    {
+      "http": "5xx",
+      "meaning": "The server could not take the connection; 503 while it restarts.",
+      "action": "reconnect"
+    },
+    {
+      "http": "other",
+      "meaning": "Any other refusal of the upgrade.",
+      "action": "final"
+    }
+  ]
+}
