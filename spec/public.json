@@ -8937,6 +8937,10 @@
             "description": "ShortWindowsThrough is, on the listing, the newest second of the mint's\ntrades its 1m, 5m and 1h windows count, read with them: a trade of a\nlater second is not in those windows. nil on the detail page.",
             "type": "string"
           },
+          "sniper_pct": {
+            "description": "SniperPct is the share of circulating supply the mint's snipers hold, in\npercent (0..100), off the same holder-stats plane as Top10Pct — the\nfigure the risk card's sniper cohort reads. nil until the plane has\nmeasured the mint's sniper cohort.",
+            "type": "number"
+          },
           "stats": {
             "allOf": [
               {
