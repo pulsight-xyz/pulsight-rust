@@ -126,7 +126,17 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.backtestSubmitErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.backtestSubmitErrorResponse"
                 }
               }
             }
@@ -136,7 +146,17 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.backtestSubmitErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.backtestSubmitErrorResponse"
                 }
               }
             }
@@ -249,7 +269,7 @@
     },
     "/api/backtests/limits": {
       "get": {
-        "description": "Returns the per-run backtest cost ceiling (max credits per run) and the per-timeframe maximum run window in seconds, so clients can show and pre-check them. An absent timeframe is unlimited.",
+        "description": "Returns the per-run backtest size limit (the most ticks a run may replay: time range × tokens ÷ timeframe, each simulated pool counted) and the per-timeframe maximum run window in seconds, so clients can show and pre-check them. An absent timeframe is unlimited. Neither prices a run: a run costs credits per token-day.",
         "responses": {
           "200": {
             "description": "OK",
@@ -343,6 +363,7 @@
     },
     "/api/backtests/{id}": {
       "delete": {
+        "description": "Stops a pending or running backtest, which keeps the trades it recorded and ends cancelled. A run cancelled before its token selection resolves is refunded the credits it was charged; one cancelled later keeps its price. Idempotent.",
         "parameters": [
           {
             "description": "Backtest ID",
@@ -2682,6 +2703,161 @@
           "Mints"
         ],
         "operationId": "getMintsByPubkeySafetyEvents"
+      }
+    },
+    "/api/mints/{pubkey}/selection-traders": {
+      "get": {
+        "description": "Wallets that bought or sold the mint inside the given time ranges (chart candles), read off the ledger's `trades` rows: each wallet's buys, sells, values and realized PnL inside the selection beside its whole position on the mint (the top-traders row) and its token PnL (realized plus holding PnL when known), with the selection's totals over every wallet whatever the side filter. ranges = comma-separated `from-to` unix seconds, end exclusive, at most 200, within the last 89 days. sort ∈ {volume,bought,sold,net,swaps,realized,pnl,first} (default volume), order ∈ {asc,desc} (default desc, asc for first); money sorts and min_volume are in `unit`. A pnl-sorted page ranks the selection's 2000 largest wallets by volume and says so in `ranked_within`. A selection over 3,000,000 trades is refused with 422. Paged by offset, 100 rows a page, 500 deep. Login required (reveals wallet addresses).",
+        "parameters": [
+          {
+            "description": "Mint pubkey",
+            "in": "path",
+            "name": "pubkey",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated from-to unix-second spans, end exclusive",
+            "in": "query",
+            "name": "ranges",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Restrict to trades whose primary pool is one of these (repeat or comma-separate)",
+            "in": "query",
+            "name": "pool",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "description": "all|buyers|sellers|both|buy_only|sell_only (default all)",
+            "in": "query",
+            "name": "side",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Floor on bought plus sold inside the selection, in whole units of unit",
+            "in": "query",
+            "name": "min_volume",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "volume|bought|sold|net|swaps|realized|pnl|first (default volume)",
+            "in": "query",
+            "name": "sort",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "asc|desc",
+            "in": "query",
+            "name": "order",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "sol|usd (default sol)",
+            "in": "query",
+            "name": "unit",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Max rows (default 50, max 100)",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Page offset (default 0, offset + limit <= 500)",
+            "in": "query",
+            "name": "offset",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/pulsight_internal_core_domain_aggregator.MintSelectionTraders"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-token": []
+          }
+        ],
+        "summary": "List Mint Selection Traders",
+        "tags": [
+          "Mints"
+        ],
+        "operationId": "getMintsByPubkeySelectionTraders"
       }
     },
     "/api/mints/{pubkey}/snipers": {
@@ -7062,6 +7238,26 @@
         },
         "type": "object"
       },
+      "internal_adapters_primary_http_handler.backtestSubmitErrorResponse": {
+        "properties": {
+          "code": {
+            "description": "Code is CREDIT_EXHAUSTED on a 402 and BACKTEST_LIMIT on a 429.",
+            "type": "string"
+          },
+          "cost": {
+            "description": "Cost is the credits the submission holds, on a 402: the run's price over\nits scope's token slots.",
+            "type": "integer"
+          },
+          "error": {
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is the plan's number of runs pending or running at once, on a 429.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
       "internal_adapters_primary_http_handler.bestRunRef": {
         "properties": {
           "backtest_id": {
@@ -9014,6 +9210,171 @@
         },
         "type": "object"
       },
+      "pulsight_internal_core_domain_aggregator.MintSelectionStats": {
+        "properties": {
+          "bought_sol": {
+            "type": "integer"
+          },
+          "bought_usd": {
+            "type": "integer"
+          },
+          "buyers": {
+            "type": "integer"
+          },
+          "buys": {
+            "type": "integer"
+          },
+          "first_ts": {
+            "type": "string"
+          },
+          "last_ts": {
+            "type": "string"
+          },
+          "realized_sol": {
+            "type": "integer"
+          },
+          "realized_usd": {
+            "type": "integer"
+          },
+          "sellers": {
+            "type": "integer"
+          },
+          "sells": {
+            "type": "integer"
+          },
+          "sold_sol": {
+            "type": "integer"
+          },
+          "sold_usd": {
+            "type": "integer"
+          },
+          "tokens_net": {
+            "type": "string"
+          },
+          "traders": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_aggregator.MintSelectionTrader": {
+        "properties": {
+          "arb_tx_count": {
+            "description": "ArbTxCount is the position's arbitrage-flagged trade rows, as on\nTraderTokenPosition.ArbTxCount: shown alongside buy/sell, never\nsubtracted.",
+            "type": "integer"
+          },
+          "buy_tx_count": {
+            "type": "integer"
+          },
+          "cost_basis_lamports": {
+            "type": "string"
+          },
+          "cost_basis_usd": {
+            "description": "The Usd twins are the position's figures on its trades' USD stamps\n(micro-USD); HoldingPnlUsd is the same realizable exit marked in USD.",
+            "type": "string"
+          },
+          "directional_buy_tx_count": {
+            "description": "DirectionalBuyTxCount / DirectionalSellTxCount carry the same position\ncounters as buy_tx_count / sell_tx_count.",
+            "type": "integer"
+          },
+          "directional_sell_tx_count": {
+            "type": "integer"
+          },
+          "first_buy_ts": {
+            "type": "string"
+          },
+          "holding_pnl_lamports": {
+            "type": "integer"
+          },
+          "holding_pnl_usd": {
+            "type": "integer"
+          },
+          "initial_pct_of_supply": {
+            "description": "InitialPctOfSupply is a bundler's net launch acquisition as % of total\nsupply, set only on the bundlers path.",
+            "type": "number"
+          },
+          "is_bundler": {
+            "type": "boolean"
+          },
+          "is_insider": {
+            "type": "boolean"
+          },
+          "is_sniper": {
+            "type": "boolean"
+          },
+          "label": {
+            "description": "Label/LabelType identify a known wallet (CEX/fee/...) from the\nknown-addresses registry; empty when unknown.",
+            "type": "string"
+          },
+          "label_type": {
+            "type": "string"
+          },
+          "last_active_ts": {
+            "type": "string"
+          },
+          "pct_of_supply": {
+            "description": "PctOfSupply is the holder's % of circulating supply, set on the\ntop-holders and cohort paths (from the on-chain `holder_accounts`).\nnil on the top-traders path. IsSniper/IsBundler/IsInsider flag cohort\nmembership on every per-mint trader list.",
+            "type": "number"
+          },
+          "realized_profit": {
+            "type": "integer"
+          },
+          "realized_profit_usd": {
+            "type": "integer"
+          },
+          "selection": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_aggregator.SelectionActivity"
+          },
+          "sell_tx_count": {
+            "type": "integer"
+          },
+          "token_balance": {
+            "type": "string"
+          },
+          "token_pnl": {
+            "type": "integer"
+          },
+          "token_pnl_usd": {
+            "type": "integer"
+          },
+          "total_fees": {
+            "type": "integer"
+          },
+          "total_fees_usd": {
+            "type": "integer"
+          },
+          "total_invested": {
+            "type": "integer"
+          },
+          "total_invested_usd": {
+            "type": "integer"
+          },
+          "trader": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_aggregator.MintSelectionTraders": {
+        "properties": {
+          "has_more": {
+            "type": "boolean"
+          },
+          "ranked_within": {
+            "type": "integer"
+          },
+          "stats": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_aggregator.MintSelectionStats"
+          },
+          "traders": {
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_aggregator.MintSelectionTrader"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
       "pulsight_internal_core_domain_aggregator.MintStatsByWindow": {
         "properties": {
           "12h": {
@@ -9784,6 +10145,44 @@
             "type": "integer"
           },
           "timestamp": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_aggregator.SelectionActivity": {
+        "properties": {
+          "bought_sol": {
+            "type": "integer"
+          },
+          "bought_usd": {
+            "type": "integer"
+          },
+          "buys": {
+            "type": "integer"
+          },
+          "first_ts": {
+            "type": "string"
+          },
+          "last_ts": {
+            "type": "string"
+          },
+          "realized_sol": {
+            "type": "integer"
+          },
+          "realized_usd": {
+            "type": "integer"
+          },
+          "sells": {
+            "type": "integer"
+          },
+          "sold_sol": {
+            "type": "integer"
+          },
+          "sold_usd": {
+            "type": "integer"
+          },
+          "tokens_net": {
             "type": "string"
           }
         },
@@ -12355,6 +12754,10 @@
           "can_view_full_data": {
             "type": "boolean"
           },
+          "max_concurrent_backtests": {
+            "description": "MaxConcurrentBacktests caps the account's backtest runs pending or\nrunning at once, 0 meaning unlimited. It carries the per-tier\n`tier_plan_limits` override, not the compiled-in default.",
+            "type": "integer"
+          },
           "max_filters": {
             "type": "integer"
           },
@@ -12633,7 +13036,11 @@
       "pulsight_internal_core_usecases_backtest.BacktestEstimate": {
         "properties": {
           "credits": {
-            "description": "Credits is what the run would debit: one api credit per estimated tick.",
+            "description": "Credits is what the run is expected to cost in api credits: the\ntoken-days it simulates over the tokens its scope admits, at 10 credits\nper token-day (20 below a one-minute timeframe), doubled for a per-pool\nrun, at least 100, and never more than CreditsHold.",
+            "type": "integer"
+          },
+          "credits_hold": {
+            "description": "CreditsHold is what the submission debits before the run starts: the\nsame price over the scope's token slots. The part above the run's price\nis refunded once its token selection resolves.",
             "type": "integer"
           },
           "estimated_ticks": {
@@ -12641,7 +13048,7 @@
             "type": "integer"
           },
           "max_tick_budget": {
-            "description": "MaxTickBudget is the per-run tick ceiling, the most a run may cost.",
+            "description": "MaxTickBudget is the per-run tick ceiling, an admission limit on a\nrun's size that is independent of its price.",
             "type": "integer"
           },
           "max_window_secs": {
@@ -12706,6 +13113,10 @@
         "properties": {
           "created_at": {
             "type": "string"
+          },
+          "credits_charged": {
+            "description": "CreditsCharged is what the run costs in api credits: the hold debited at\nsubmit, lowered to the run's price once its token selection resolves,\nand 0 once a failed run is refunded. Absent on a run that was not\nmetered.",
+            "type": "integer"
           },
           "error": {
             "type": "string"
@@ -13490,7 +13901,7 @@
             "$ref": "#/components/schemas/pulsight_internal_core_usecases_backtest.TokenScopeKind"
           },
           "max_mints": {
-            "description": "MaxMints — on a Strategy scope this is STAMPED BY THE RUNNER at submit\n(from the def's Universe node / mirror default) so the tick-budget and\ncredit math have a mint bound; requests don't set it. Legacy kinds\ncarried it on the wire. (The other legacy payload fields — trader,\nwindow, include/exclude filters — were dropped 2026-07-28 with the\nstandalone resolution path; unknown keys on old persisted rows are\nignored on decode, so tolerant reads are unaffected.)",
+            "description": "MaxMints is the strategy scope's token slot cap, stamped by the runner\nat submit from the def's concurrency cap so the tick budget and the\ncredit hold have a token bound; requests don't set it. Legacy kinds\ncarried it on the wire.",
             "type": "integer"
           },
           "mint": {
