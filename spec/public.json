@@ -4729,7 +4729,24 @@
     },
     "/api/token-filters/": {
       "get": {
-        "description": "Returns all saved Tokens-board filter presets belonging to the authenticated user.",
+        "description": "Returns the saved Tokens-board filter presets of one surface belonging to the authenticated user.",
+        "parameters": [
+          {
+            "description": "Surface the presets belong to: the listing or one pulse column",
+            "in": "query",
+            "name": "scope",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "listing",
+                "pulse_new",
+                "pulse_final",
+                "pulse_migrated"
+              ],
+              "default": "listing"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK",
@@ -4740,6 +4757,16 @@
                     "$ref": "#/components/schemas/pulsight_internal_core_domain_tokenview.Filter"
                   },
                   "type": "array"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
                 }
               }
             }
@@ -4777,9 +4804,17 @@
         "operationId": "getTokenFilters"
       },
       "post": {
-        "description": "Creates a new Tokens-board filter preset for the authenticated user.",
+        "description": "Creates a new Tokens-board filter preset for the authenticated user, on one surface: the listing or one pulse column. The plan's saved-filter cap and the single default are per surface.",
         "requestBody": {
-          "$ref": "#/components/requestBodies/pulsight_internal_core_ports_input.FilterCreateRequest"
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/pulsight_internal_core_ports_input.TokenFilterCreateRequest"
+              }
+            }
+          },
+          "description": "Filter preset details",
+          "required": true
         },
         "responses": {
           "201": {
@@ -5123,7 +5158,15 @@
       "post": {
         "description": "Creates a new filter preset for the authenticated user.",
         "requestBody": {
-          "$ref": "#/components/requestBodies/pulsight_internal_core_ports_input.FilterCreateRequest"
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/pulsight_internal_core_ports_input.FilterCreateRequest"
+              }
+            }
+          },
+          "description": "Filter preset details",
+          "required": true
         },
         "responses": {
           "201": {
@@ -6980,17 +7023,6 @@
   ],
   "components": {
     "requestBodies": {
-      "pulsight_internal_core_ports_input.FilterCreateRequest": {
-        "content": {
-          "application/json": {
-            "schema": {
-              "$ref": "#/components/schemas/pulsight_internal_core_ports_input.FilterCreateRequest"
-            }
-          }
-        },
-        "description": "Filter preset details",
-        "required": true
-      },
       "pulsight_internal_core_ports_input.FilterUpdateRequest": {
         "content": {
           "application/json": {
@@ -11759,6 +11791,19 @@
           "name": {
             "type": "string"
           },
+          "scope": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_tokenview.Scope"
+              }
+            ],
+            "enum": [
+              "listing",
+              "pulse_new",
+              "pulse_final",
+              "pulse_migrated"
+            ]
+          },
           "updated_at": {
             "type": "string"
           },
@@ -11767,6 +11812,21 @@
           }
         },
         "type": "object"
+      },
+      "pulsight_internal_core_domain_tokenview.Scope": {
+        "enum": [
+          "listing",
+          "pulse_new",
+          "pulse_final",
+          "pulse_migrated"
+        ],
+        "type": "string",
+        "x-enum-varnames": [
+          "ScopeListing",
+          "ScopePulseNew",
+          "ScopePulseFinal",
+          "ScopePulseMigrated"
+        ]
       },
       "pulsight_internal_core_domain_trader.Filter": {
         "properties": {
@@ -12858,6 +12918,14 @@
           "limits": {
             "$ref": "#/components/schemas/pulsight_internal_core_ports_input.PlanLimitsRead"
           },
+          "paid_tier": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_subscription.SubscriptionTier"
+              }
+            ],
+            "description": "PaidTier is the plan the account's card or crypto subscription is paid\nat, kept once it is canceled or lapsed so a resubscribe can offer it\nagain. Absent when the account never had one."
+          },
           "pending_at": {
             "description": "PendingAt is when the scheduled change takes effect: the end of the paid\nperiod.",
             "type": "string"
@@ -12887,6 +12955,33 @@
           },
           "usage": {
             "$ref": "#/components/schemas/pulsight_internal_core_ports_input.UsageCounts"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_ports_input.TokenFilterCreateRequest": {
+        "properties": {
+          "filters": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "is_default": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "scope": {
+            "description": "Surface the preset belongs to; listing when omitted.",
+            "enum": [
+              "listing",
+              "pulse_new",
+              "pulse_final",
+              "pulse_migrated"
+            ],
+            "type": "string"
           }
         },
         "type": "object"
