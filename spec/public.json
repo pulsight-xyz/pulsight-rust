@@ -13624,6 +13624,14 @@
             "description": "CopiesSkippedUnpriced counts mirror BUYS that passed every rule and\nwould have fired, but whose triggering swap could not be priced honestly\n— so they were NOT traded. A signal-driven exit on such a swap is never\nskipped: it fills at a fallback mark (ExitsAtFallbackMark). Two causes,\nboth data-side:\n\n  1. no post-swap price on the leg at all (every Meteora DLMM leg, and\n     every DAMM v2 / DBC leg ingested before those decoders were fixed);\n  2. a leg whose reserve is impossible for a post-swap snapshot, which\n     means it is a PRE-swap one and its price is the pre-swap price\n     (PumpSwap — see postSwapReserveConsistent).\n\nA non-zero value means the run under-represents the strategy: it is a\nCOVERAGE gap, not a signal quality one. Cause 1 makes a launch-sniping\nmirror over historical data skip most of its entries; cause 2 fires on\nexactly the large launch buys such a strategy targets. Surfaced so a\nmostly-skipped run reads as \"not enough data\" instead of quietly looking\nlike a thin strategy — or worse, than being filled at a fictional price\nand looking profitable. Additive JSONB field — old rows decode as 0.",
             "type": "integer"
           },
+          "edge": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_usecases_backtest.EdgeStats"
+              }
+            ],
+            "description": "Edge is the per-position expectancy, Sharpe, t-statistic and probabilistic\nand deflated Sharpe of the run's closed positions; absent on a run from\nbefore it was measured."
+          },
           "emit_buys_declined": {
             "description": "EmitBuysDeclined counts the candle closes on which an Emit buy whose\nrule held was refused by a rule or the run's cash — sizing,\nmax_buys_per_open_position, exposure cap, bracket placement, rate limit,\ncash left too short, a buy that failed on an empty cash — once per\nrefusal: an Emit buy refused on consecutive closes for the same reason\ncounts once, until it fills, a close finds it not ready to fire or the\nreason (or, for insufficient_balance, tx_failed) changes. Each\none is persisted as a `backtest_declines` row with its reason, source\n`emit_buy` and no triggering swap. An Emit buy a target's swap triggered\ncounts in CopiesDeclined instead. Additive JSONB field — old rows decode\nas 0.",
             "type": "integer"
@@ -13903,6 +13911,51 @@
           "DeclineInsufficientBalance",
           "DeclineNotLanded"
         ]
+      },
+      "pulsight_internal_core_usecases_backtest.EdgeStats": {
+        "properties": {
+          "closed_positions": {
+            "description": "ClosedPositions is the sample size: positions opened and sold back to flat.",
+            "type": "integer"
+          },
+          "deflated_sharpe": {
+            "description": "DeflatedSharpe is the probability, between 0 and 1, that the true Sharpe beats the best Sharpe expected by luck across Trials runs of the strategy.",
+            "type": "number"
+          },
+          "expectancy_pct": {
+            "description": "ExpectancyPct is the mean per-position return, in percent of the SOL committed.",
+            "type": "number"
+          },
+          "expectancy_sol": {
+            "description": "ExpectancySol is the mean net PnL per closed position, in SOL.",
+            "type": "number"
+          },
+          "probabilistic_sharpe": {
+            "description": "ProbabilisticSharpe is the probability, between 0 and 1, that the true Sharpe is above zero given the sample's length, skewness and kurtosis.",
+            "type": "number"
+          },
+          "return_kurtosis": {
+            "description": "ReturnKurtosis is the returns' kurtosis (fourth standardised moment, 3 for a normal law).",
+            "type": "number"
+          },
+          "return_skewness": {
+            "description": "ReturnSkewness is the returns' skewness (third standardised moment).",
+            "type": "number"
+          },
+          "sharpe": {
+            "description": "Sharpe is the mean per-position return over its sample standard deviation.",
+            "type": "number"
+          },
+          "t_stat": {
+            "description": "TStat is the t-statistic of the mean return against zero: Sharpe × √n.",
+            "type": "number"
+          },
+          "trials": {
+            "description": "Trials is the number of finished backtests of the strategy the deflation counts, this one included.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
       },
       "pulsight_internal_core_usecases_backtest.EquityCurve": {
         "properties": {
