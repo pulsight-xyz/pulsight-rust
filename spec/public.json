@@ -2024,6 +2024,183 @@
         "operationId": "getMintsByPubkeyBundlers"
       }
     },
+    "/api/mints/{pubkey}/identities": {
+      "get": {
+        "description": "How many wallets labelled in each identity category of the known-address registry (pump.fun profiles, fomo profiles, KOLs) hold a position on the mint. Served from a per-mint memo refreshed every two minutes and whenever the registry changes. Login required.",
+        "parameters": [
+          {
+            "description": "Mint pubkey",
+            "in": "path",
+            "name": "pubkey",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/pulsight_internal_core_domain_aggregator.MintIdentityCounts"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-token": []
+          }
+        ],
+        "summary": "Count Mint Identity Traders",
+        "tags": [
+          "Mints"
+        ],
+        "operationId": "getMintsByPubkeyIdentities"
+      }
+    },
+    "/api/mints/{pubkey}/identities/{category}": {
+      "get": {
+        "description": "The wallets labelled in one identity category (pumpfun, fomo or kol) that hold a position on the mint — the SAME set `/identities` counts, at most 1000 — in the top-traders row shape: on-chain balance and % of circulating supply, and the position's PnL and first buy. sort ∈ {balance,holding_pnl,pnl,volume,swaps,recent} (default pnl). Paged via offset. Login required (reveals wallet addresses).",
+        "parameters": [
+          {
+            "description": "Mint pubkey",
+            "in": "path",
+            "name": "pubkey",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Identity category",
+            "in": "path",
+            "name": "category",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pumpfun",
+                "fomo",
+                "kol"
+              ]
+            }
+          },
+          {
+            "description": "Sort key (balance|holding_pnl|pnl|volume|swaps|recent, default pnl)",
+            "in": "query",
+            "name": "sort",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Max rows (default 50, max 500)",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Page offset (default 0)",
+            "in": "query",
+            "name": "offset",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/pulsight_internal_core_domain_aggregator.MintTraderRow"
+                  },
+                  "type": "array"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-token": []
+          }
+        ],
+        "summary": "List Mint Identity Traders",
+        "tags": [
+          "Mints"
+        ],
+        "operationId": "getMintsByPubkeyIdentitiesByCategory"
+      }
+    },
     "/api/mints/{pubkey}/insiders": {
       "get": {
         "description": "Insiders of one mint (wallets reached from the creator over token transfers, pool inventory and the burn address excluded, up to 500 closest to the creator first) — the SAME set `/risk` counts — in the top-traders row shape. A wallet joins within about a minute of the transfer that reaches it and never leaves. sort ∈ {balance,holding_pnl,pnl,volume,swaps,recent} (default balance). Paged via offset. Login required (reveals wallet addresses).",
@@ -8856,6 +9033,20 @@
           },
           "transfer_fee_bps": {
             "description": "TransferFeeBps backs \"transfer_fee\" (Token-2022): the on-chain transfer\nfee in basis points (max of the current and scheduled fee).",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_aggregator.MintIdentityCounts": {
+        "properties": {
+          "fomo": {
+            "type": "integer"
+          },
+          "kol": {
+            "type": "integer"
+          },
+          "pumpfun": {
             "type": "integer"
           }
         },
