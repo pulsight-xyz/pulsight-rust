@@ -1,6 +1,9 @@
 # pulsight (Rust)
 
-Official Rust client for the [Pulsight](https://pulsight.xyz) public API.
+Official Rust client for the [Pulsight](https://pulsight.xyz)
+[Solana Data API](https://pulsight.xyz/solana-data-api) and
+[Datastream](https://pulsight.xyz/solana-datastream): wallet PnL and leaderboards, tokens,
+candles, swaps and backtests, plus the live WebSocket stream.
 
 📦 **[crates.io/crates/pulsight](https://crates.io/crates/pulsight)** — `cargo add pulsight`
 

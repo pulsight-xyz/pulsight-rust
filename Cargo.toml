@@ -1,10 +1,13 @@
 [package]
 name = "pulsight"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2021"
-description = "Official Rust client for the Pulsight API"
+description = "Official Rust client for the Pulsight Solana Data API and Datastream: wallet PnL and leaderboards, tokens, candles, swaps and backtests."
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/pulsight-xyz/pulsight-rust"
+homepage = "https://pulsight.xyz/solana-data-api"
+keywords = ["solana", "dex", "pnl", "websocket", "trading"]
+categories = ["api-bindings", "cryptography::cryptocurrencies"]
 exclude = ["/examples/stream_e2e.rs"]
 
 # progenitor generates the client from spec/public.json at compile time via the

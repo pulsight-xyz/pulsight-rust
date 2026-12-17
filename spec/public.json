@@ -3943,6 +3943,38 @@
         "operationId": "getSolPrice"
       }
     },
+    "/api/status": {
+      "get": {
+        "description": "Each public service's state, its uptime and daily history over the last 90 days, and the incidents of that window, newest first. No authentication required.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceStatus"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Service status",
+        "tags": [
+          "Status"
+        ],
+        "operationId": "getStatus"
+      }
+    },
     "/api/strategies": {
       "get": {
         "parameters": [
@@ -7221,6 +7253,186 @@
       }
     },
     "schemas": {
+      "ServiceIncident": {
+        "properties": {
+          "id": {
+            "description": "ID identifies the incident.",
+            "type": "string"
+          },
+          "impact": {
+            "description": "Impact is how badly the named services are affected while the incident is open.",
+            "enum": [
+              "degraded",
+              "outage"
+            ],
+            "type": "string"
+          },
+          "resolved_at": {
+            "description": "ResolvedAt is when it was resolved; null while open.",
+            "type": "string"
+          },
+          "services": {
+            "description": "Services are the keys of the services affected.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "started_at": {
+            "description": "StartedAt is when the incident was opened.",
+            "type": "string"
+          },
+          "status": {
+            "description": "Status is where the incident stands.",
+            "enum": [
+              "investigating",
+              "identified",
+              "monitoring",
+              "resolved"
+            ],
+            "type": "string"
+          },
+          "title": {
+            "description": "Title names the incident.",
+            "type": "string"
+          },
+          "updates": {
+            "description": "Updates are the incident's messages, newest first.",
+            "items": {
+              "$ref": "#/components/schemas/ServiceIncidentUpdate"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "ServiceIncidentUpdate": {
+        "properties": {
+          "created_at": {
+            "description": "CreatedAt is when it was posted.",
+            "type": "string"
+          },
+          "message": {
+            "description": "Message is the update's text.",
+            "type": "string"
+          },
+          "status": {
+            "description": "Status is the status the update moved the incident to.",
+            "enum": [
+              "investigating",
+              "identified",
+              "monitoring",
+              "resolved"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ServiceStatus": {
+        "properties": {
+          "checked_at": {
+            "description": "CheckedAt is when the services were last checked.",
+            "type": "string"
+          },
+          "incidents": {
+            "description": "Incidents are the open incidents and those of the history window, newest first.",
+            "items": {
+              "$ref": "#/components/schemas/ServiceIncident"
+            },
+            "type": "array"
+          },
+          "services": {
+            "description": "Services are the public services in display order.",
+            "items": {
+              "$ref": "#/components/schemas/ServiceStatusEntry"
+            },
+            "type": "array"
+          },
+          "state": {
+            "description": "State is the worst state among the services.",
+            "enum": [
+              "operational",
+              "degraded",
+              "outage"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ServiceStatusDay": {
+        "properties": {
+          "date": {
+            "description": "Date is the UTC date, YYYY-MM-DD.",
+            "type": "string"
+          },
+          "degraded_minutes": {
+            "description": "DegradedMinutes counts the minutes checked degraded.",
+            "type": "integer"
+          },
+          "outage_minutes": {
+            "description": "OutageMinutes counts the minutes checked in outage.",
+            "type": "integer"
+          },
+          "state": {
+            "description": "State colours the day: outage from 10 minutes of outage, degraded from 5 minutes of either, no_data without checks.",
+            "enum": [
+              "operational",
+              "degraded",
+              "outage",
+              "no_data"
+            ],
+            "type": "string"
+          },
+          "uptime": {
+            "description": "Uptime is the percentage of the day's checked minutes not in outage; null without any.",
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "ServiceStatusEntry": {
+        "properties": {
+          "days": {
+            "description": "Days is the history, oldest first, one day per UTC date; empty while the history is unreadable.",
+            "items": {
+              "$ref": "#/components/schemas/ServiceStatusDay"
+            },
+            "type": "array"
+          },
+          "key": {
+            "description": "Key identifies the service.",
+            "enum": [
+              "website",
+              "api",
+              "data",
+              "backtests",
+              "datastream",
+              "mcp"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the service's public name.",
+            "type": "string"
+          },
+          "state": {
+            "description": "State is the service's state now, an open incident naming it included.",
+            "enum": [
+              "operational",
+              "degraded",
+              "outage"
+            ],
+            "type": "string"
+          },
+          "uptime": {
+            "description": "Uptime is the percentage of checked minutes not in outage over the history window; null without any.",
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
       "internal_adapters_primary_http_handler.ConfluencePreviewRequest": {
         "properties": {
           "node": {
@@ -15220,6 +15432,10 @@
     {
       "name": "Programs",
       "x-displayName": "Programs"
+    },
+    {
+      "name": "Status",
+      "x-displayName": "Status"
     },
     {
       "name": "Strategies",
