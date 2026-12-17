@@ -12231,6 +12231,23 @@
           "ScopePulseMigrated"
         ]
       },
+      "pulsight_internal_core_domain_trader.AccountCounts": {
+        "properties": {
+          "favorited": {
+            "description": "Favorited counts the accounts that have the wallet in their favorites.",
+            "type": "integer"
+          },
+          "renamed": {
+            "description": "Renamed counts the accounts that gave the wallet a name of their own.",
+            "type": "integer"
+          },
+          "tracked": {
+            "description": "Tracked counts the accounts whose live tracker list holds the wallet, whatever its switches.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
       "pulsight_internal_core_domain_trader.Filter": {
         "properties": {
           "created_at": {
@@ -14624,6 +14641,14 @@
       },
       "pulsight_internal_core_usecases_trader.TraderListItem": {
         "properties": {
+          "account_counts": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_trader.AccountCounts"
+              }
+            ],
+            "description": "AccountCounts is the row's wallet's Tracked · Renamed · Fav counters, set only on a\nsession-less traders board read, whose caller cannot read the counters' own route."
+          },
           "arb_tx_ratio_1d": {
             "type": "number"
           },
