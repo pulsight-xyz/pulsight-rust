@@ -708,7 +708,7 @@
     },
     "/api/cashback/leaderboard": {
       "get": {
-        "description": "Wallets ranked by what pump paid them over a window, across both programs: holder rewards received and cashback claimed. The default rank is their sum, both cash basis — never cashback earned, which is an accrual of the same money. Accepts the same composable `f=` filter clauses as /api/traders (repeated `f=key|op|value`), plus the rewards sorts.",
+        "description": "Wallets ranked by what pump paid them over a window, across both programs: holder rewards received and cashback claimed. The default rank is their sum, both cash basis — never cashback earned, which is an accrual of the same money. Accepts the same composable `f=` filter clauses as /api/traders (repeated `f=key|op|value`), plus the rewards sorts. Each row carries the figures its clauses compared under `figures`, and `sort_by` can rank on any of them.",
         "parameters": [
           {
             "description": "1d|7d|30d|all (default 7d)",
@@ -728,7 +728,7 @@
             }
           },
           {
-            "description": "rewards_total|holder_rewards|holder_reward_payouts|cashback|cashback_claimed|cashback_share|cashback_claim_count|cashback_volume (default rewards_total)",
+            "description": "rewards_total|holder_rewards|holder_reward_payouts|cashback|cashback_claimed|cashback_share|cashback_claim_count|cashback_volume over the board's window, or the key of a clause in `f=` as sent, e.g. `net_profit_7d` (default rewards_total)",
             "in": "query",
             "name": "sort_by",
             "schema": {
@@ -760,7 +760,7 @@
             }
           },
           {
-            "description": "Filter clause key|op|value, repeatable",
+            "description": "Filter clause key|op|value, repeatable; `label|any|*` keeps the wallets the known-address registry labels, `label|any|kol` only its KOLs",
             "in": "query",
             "name": "f",
             "style": "form",
@@ -5768,7 +5768,7 @@
             }
           },
           {
-            "description": "Filter clauses `key[_window]|op|value[|value2]`, AND-combined. A windowed key without a suffix compiles at 30d when window=30d and at 7d otherwise; a buy-impact key without a suffix is refused on a 1d or all page.",
+            "description": "Filter clauses `key[_window]|op|value[|value2]`, AND-combined. A windowed key without a suffix compiles at 30d when window=30d and at 7d otherwise; a buy-impact key without a suffix is refused on a 1d or all page. `label|any|<category>[,<category>]` keeps the wallets the known-address registry labels in one of those categories (such as kol, pumpfun or fomo), and `label|any|*` every labelled wallet, the view the app's board opens on.",
             "in": "query",
             "name": "f",
             "explode": true,
@@ -8471,6 +8471,13 @@
             "description": "The Usd twins are the same families on the row's USD stamps\n(micro-USD).",
             "type": "integer"
           },
+          "figures": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_aggregator.ClauseFigure"
+            },
+            "description": "Figures are the figures the request's `f=` clauses compared on this\nwallet, keyed by each clause's key as sent (`net_profit_7d`). Absent\nwithout a clause on a figure; a `tags` or `label` clause has none.",
+            "type": "object"
+          },
           "first_seen_ms": {
             "type": "integer"
           },
@@ -8693,6 +8700,19 @@
           },
           "total_earned_lamports": {
             "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_aggregator.ClauseFigure": {
+        "properties": {
+          "value": {
+            "description": "Value is null when the wallet has no such measure.",
+            "type": "number"
+          },
+          "value_usd": {
+            "description": "ValueUsd is the same figure read in USD (micro-USD for money), present\nonly where the currency changes it.",
+            "type": "number"
           }
         },
         "type": "object"
