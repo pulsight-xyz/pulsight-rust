@@ -1529,7 +1529,7 @@
             }
           },
           {
-            "description": "Restrict to mints traded on any of these DEXes (repeatable)",
+            "description": "Restrict to mints traded on any of these DEXes (repeatable); the values are listed at https://pulsight.xyz/docs/data-coverage",
             "in": "query",
             "name": "dex",
             "style": "form",
@@ -3439,7 +3439,7 @@
     },
     "/api/ohlcv": {
       "get": {
-        "description": "Returns OHLCV buckets for a mint at the given timeframe within `[from, to)`. Both time params are optional; omitting them returns the last ~500 candles.",
+        "description": "Returns OHLCV buckets for a mint at the given timeframe within `[from, to)`. Both time params are optional; omitting them returns the last ~500 candles. Candles go back 90 days.",
         "parameters": [
           {
             "description": "Mint pubkey",
@@ -3451,7 +3451,7 @@
             }
           },
           {
-            "description": "Timeframe (e.g. 1m, 5m, 1h)",
+            "description": "Candle interval: 1s, 5s, 15s, 30s, 1m, 5m, 15m, 30m, 1h, 2h, 4h, 6h, 12h or 24h",
             "in": "query",
             "name": "tf",
             "required": true,
@@ -3618,7 +3618,7 @@
     },
     "/api/programs/leaderboard": {
       "get": {
-        "description": "On-chain programs ranked over a window: volume (SOL-projected; venue-executed for AMM-category programs, tx-level otherwise), unique users, revenue (category-gated: net arb extraction for arbitrage programs, decoded venue fees for AMMs, 0 = not measured for routers/unknowns), landed tx count, success / spam / non-swap rates, and a resolved category (assigned identity > curated AMM seed > 7d arb-share auto-rule > unknown). Numeric filters are flat query params; SOL values in whole SOL, rates in percent.",
+        "description": "On-chain programs ranked over a window: volume (SOL-projected; venue-executed for AMM-category programs, tx-level otherwise), unique users, revenue (category-gated: net arb extraction for arbitrage programs, decoded venue fees for AMMs, 0 = not measured for routers/unknowns), landed tx count, success / spam / non-swap rates, and a resolved category (assigned identity > curated AMM seed > 7d arb-share auto-rule > unknown). Numeric filters are flat query params; SOL values in whole SOL, rates in percent. The windows reach 3 months back. The DEXs whose swaps are read are listed at https://pulsight.xyz/docs/data-coverage",
         "parameters": [
           {
             "description": "arbitrage|amm|router|unknown|all (default arbitrage; router = router/aggregator programs; unknown = none of the other three)",
@@ -4591,7 +4591,7 @@
     },
     "/api/swaps": {
       "get": {
-        "description": "Returns the ledger's trade rows filtered by `mint` and/or one-or-more `trader` params (AND-combined; at least one required). `trader` may be repeated (trader=a&trader=b) or comma-separated. `pool` narrows to one or more markets by the trade's primary pool and accepts the same repeated/comma-separated forms, OR-combined — pass the whole set when a token's market spans several pools (a graduated token's bonding curve plus the pool it migrated to). Every money field is a `{sol, usd}` pair fixed at execution (lamports and micro-USD); each figure is null only when the row is flagged unpriced in that currency and the figure is 0, so a row flagged unpriced still states the fees and costs it paid. A quote-registry mint (SOL or a registered dollar) lists the legs whose base it is, keyed by the leg, with no realized PnL. All time params are optional; with none supplied the latest rows are returned regardless of age. Supports RFC3339 from/to, Unix epoch from_ts/to_ts, and cursor-based before_ts (returns the latest rows strictly older than the cursor — no lower bound, so pagination crosses activity gaps). A page never ends inside a second: when `limit` falls inside a second, the page stops before it and the next page returns it whole, so a page can hold fewer than `limit` rows while older rows remain, and a page that is a single second returns that whole second, up to 5000 rows. Page by passing the oldest returned row's second (`floor(ts_ms / 1000)`) as before_ts until a page comes back empty; no row is skipped or repeated.",
+        "description": "Returns the ledger's trade rows filtered by `mint` and/or one-or-more `trader` params (AND-combined; at least one required). `trader` may be repeated (trader=a&trader=b) or comma-separated. `pool` narrows to one or more markets by the trade's primary pool and accepts the same repeated/comma-separated forms, OR-combined — pass the whole set when a token's market spans several pools (a graduated token's bonding curve plus the pool it migrated to). Every money field is a `{sol, usd}` pair fixed at execution (lamports and micro-USD); each figure is null only when the row is flagged unpriced in that currency and the figure is 0, so a row flagged unpriced still states the fees and costs it paid. A quote-registry mint (SOL or a registered dollar) lists the legs whose base it is, keyed by the leg, with no realized PnL. All time params are optional; with none supplied the latest rows are returned. Trades go back 90 days. Supports RFC3339 from/to, Unix epoch from_ts/to_ts, and cursor-based before_ts (returns the latest rows strictly older than the cursor — no lower bound, so pagination crosses activity gaps). A page never ends inside a second: when `limit` falls inside a second, the page stops before it and the next page returns it whole, so a page can hold fewer than `limit` rows while older rows remain, and a page that is a single second returns that whole second, up to 5000 rows. Page by passing the oldest returned row's second (`floor(ts_ms / 1000)`) as before_ts until a page comes back empty; no row is skipped or repeated.",
         "parameters": [
           {
             "description": "Mint pubkey (optional; combinable with trader)",
