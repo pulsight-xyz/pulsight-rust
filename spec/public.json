@@ -7191,6 +7191,16 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not Found",
             "content": {
@@ -13024,6 +13034,18 @@
           "created_at": {
             "type": "string"
           },
+          "delivery_broken_at": {
+            "description": "DeliveryBrokenAt is set once the platform refuses the destination for\ngood: nothing is sent until the destination is edited or is_active is\nsent as true.",
+            "type": "string"
+          },
+          "delivery_error": {
+            "description": "DeliveryError says why the last delivery failed, until one succeeds.",
+            "type": "string"
+          },
+          "delivery_failed_at": {
+            "description": "DeliveryFailedAt is when that delivery failed.",
+            "type": "string"
+          },
           "filter_preset_id": {
             "description": "Solana trader filter",
             "type": "string"
@@ -13038,6 +13060,7 @@
             "type": "boolean"
           },
           "last_sent_at": {
+            "description": "LastSentAt is the time of the hourly run whose message was last\ndelivered; a run that matches nobody or fails to deliver leaves it.",
             "type": "string"
           },
           "latest_activity_seconds": {
@@ -13366,8 +13389,12 @@
             ],
             "description": "PaidTier is the plan the account's card or crypto subscription is paid\nat, kept once it is canceled or lapsed so a resubscribe can offer it\nagain. Absent when the account never had one."
           },
+          "paid_until": {
+            "description": "PaidUntil is the end of the time the account paid for: a new checkout is\nrefused until 7 days before it. Days won or given on a cancelled plan extend\nExpiresAt, never PaidUntil. Absent when no paid time is running.",
+            "type": "string"
+          },
           "pending_at": {
-            "description": "PendingAt is when the scheduled change takes effect: the end of the paid\nperiod.",
+            "description": "PendingAt is when the scheduled change takes effect: the end of the paid\nperiod, or of the access where days won or given on a cancelled plan\nmake it run longer.",
             "type": "string"
           },
           "pending_tier": {
