@@ -3476,7 +3476,7 @@
             }
           },
           {
-            "description": "Price denomination (native|sol|usd; default native)",
+            "description": "Currency of the prices, each the price of one whole token: native, the market's own quote token (SOL on a SOL market, USDC on a USDC one), sol or usd. Default native.",
             "in": "query",
             "name": "quote",
             "schema": {
@@ -7237,7 +7237,7 @@
   },
   "servers": [
     {
-      "url": "/"
+      "url": "https://pulsight.xyz"
     }
   ],
   "components": {
@@ -7767,6 +7767,7 @@
             "type": "integer"
           },
           "buy_volume_sol": {
+            "description": "The Sol volumes and depth are in lamports, their Usd twins in micro-USD.",
             "type": "integer"
           },
           "buy_volume_usd": {
@@ -7788,6 +7789,7 @@
             "type": "number"
           },
           "open": {
+            "description": "Open, High, Low and Close are the price of one whole token in the\n`quote` asked for.",
             "type": "number"
           },
           "quote_reserve": {
@@ -7800,6 +7802,7 @@
             "type": "integer"
           },
           "swap_count": {
+            "description": "SwapCount is every swap executed in the charted market over the bucket,\nthe hops of routed trades and arbitrage included. A token's stats count\ntrades instead, one per wallet and transaction with arbitrage left out,\nso the candles of a busy market add up to more than they do.",
             "type": "integer"
           },
           "time": {
@@ -9006,15 +9009,18 @@
             "type": "string"
           },
           "mint_in_id": {
+            "format": "uint64",
             "type": "integer"
           },
           "mint_out_id": {
+            "format": "uint64",
             "type": "integer"
           },
           "pool": {
             "type": "string"
           },
           "pool_id": {
+            "format": "uint64",
             "type": "integer"
           }
         },
@@ -9396,6 +9402,7 @@
             "type": "number"
           },
           "swap_count": {
+            "description": "SwapCount is every swap executed in the pool over the window, the hops\nof routed trades and arbitrage included, so a token's markets add up to\nmore than its stats, which count trades.",
             "type": "integer"
           },
           "tax": {
@@ -9615,7 +9622,7 @@
             "type": "string"
           },
           "swap_count": {
-            "description": "Activity counts. On the listing they count the `?hours` gate the page\nwas filtered on, off the board row's gate counters; on the detail page\nSwapCount, BuyCount and SellCount are lifetime and TraderCount is 0.\nMarketsCount is the number of pools the mint trades in. LastTradeTS is\nthe mint's newest trade the row counts: on the listing, its board\ngeneration's, which the counts, the 24h window, TotalFeesSol and the\nprice fields include and a later trade is not in.",
+            "description": "Activity counts, in trades: a wallet's buy or its sell of the token in\none transaction, however many pools it was routed through, arbitrage\nleft out. On the listing they count the `?hours` gate the page was\nfiltered on, off the board row's gate counters; on the detail page\nSwapCount, BuyCount and SellCount are lifetime and TraderCount is 0.\nMarketsCount is the number of pools the mint trades in. LastTradeTS is\nthe mint's newest trade the row counts: on the listing, its board\ngeneration's, which the counts, the 24h window, TotalFeesSol and the\nprice fields include and a later trade is not in.",
             "type": "integer"
           },
           "symbol": {
@@ -10020,6 +10027,7 @@
             "type": "integer"
           },
           "swap_count": {
+            "description": "SwapCount is the window's trades: a wallet's buy or its sell of the\ntoken in one transaction, however many pools it was routed through,\narbitrage left out. The token's markets and candles count every swap\nexecuted in a pool instead, so their counts add up to more.",
             "type": "integer"
           },
           "tail": {
@@ -11143,12 +11151,14 @@
             "type": "string"
           },
           "carry_from_mint_id": {
+            "format": "uint64",
             "type": "integer"
           },
           "carry_to_mint": {
             "type": "string"
           },
           "carry_to_mint_id": {
+            "format": "uint64",
             "type": "integer"
           },
           "cashback_accrued": {
@@ -11167,6 +11177,7 @@
             "type": "string"
           },
           "counter_mint_id": {
+            "format": "uint64",
             "type": "integer"
           },
           "counter_symbol": {
@@ -11203,6 +11214,7 @@
             "type": "string"
           },
           "mint_id": {
+            "format": "uint64",
             "type": "integer"
           },
           "price_age_ms": {
@@ -11215,6 +11227,7 @@
             "type": "string"
           },
           "primary_pool_id": {
+            "format": "uint64",
             "type": "integer"
           },
           "primary_pool_quote_mint": {
@@ -11222,7 +11235,8 @@
             "type": "string"
           },
           "qty": {
-            "type": "string"
+            "description": "Signed raw quantity: positive when the trader gained the token, negative\nwhen they gave it up. Can exceed 2^53.",
+            "type": "integer"
           },
           "realized": {
             "$ref": "#/components/schemas/pulsight_internal_core_domain_aggregator.Money"
@@ -11542,6 +11556,13 @@
             "type": "integer"
           },
           "failed_cost_usd": {
+            "type": "integer"
+          },
+          "holder_rewards_lamports": {
+            "description": "HolderRewardsLamports — pump holder rewards the wallet RECEIVED in the\nwindow, valued at receipt. Like the kept cashback, it is a gain\nNetRealizedProfit adds and RealizedProfit leaves out.",
+            "type": "integer"
+          },
+          "holder_rewards_usd": {
             "type": "integer"
           },
           "loss_profit": {
@@ -15333,6 +15354,7 @@
             "type": "number"
           },
           "total_costs_all": {
+            "description": "Every fee, tip and other cost the wallet paid over its whole history.\nNull in a list of traders, which does not read it; set when the wallet\nis read on its own.",
             "type": "number"
           },
           "total_costs_all_usd": {
@@ -15431,6 +15453,7 @@
             "description": "Reference is the reference wallet's own row on the page's basis (its\nsimilarity block compares it with itself), on a page read with `ref`;\nabsent when the board holds no row for it."
           },
           "total": {
+            "description": "Total is how many traders the request matches in all, whatever `limit`\nand `offset`. Absent on a page continued by cursor, and when the count\ncould not be read.",
             "type": "integer"
           },
           "unit": {
