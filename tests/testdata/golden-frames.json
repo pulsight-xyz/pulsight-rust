@@ -439,7 +439,7 @@
       "meaning": "The account already holds every stream its plan allows.",
       "action": "final",
       "except": {
-        "when": "after a connection that ended without a close frame, until `welcome.limits.ping_interval_ms` plus the 60-second ping timeout has passed since the drop",
+        "when": "after a drop without a close frame, for `welcome.limits.ping_interval_ms` plus 60 seconds",
         "action": "wait"
       }
     },
@@ -472,7 +472,7 @@
       "codes": [
         "SLOW_CONSUMER"
       ],
-      "meaning": "The client read too slowly: its queue passed `welcome.limits.queue_messages` or `welcome.limits.queue_bytes`, or a write to it passed its deadline. Under heavy load the streams furthest behind close sooner.",
+      "meaning": "The client read too slowly, and too many messages were waiting for it.",
       "action": "reconnect"
     },
     {
