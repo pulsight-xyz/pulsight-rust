@@ -3573,6 +3573,2904 @@
         "operationId": "getOhlcv"
       }
     },
+    "/api/perps/feed": {
+      "get": {
+        "description": "The last trades of every market in three lists: positions opened or added to, closed or reduced, and liquidated. Each list is newest first, with its count and value over the last hour, both under the same filters. Market makers, and accounts with more than 1,000 orders or trades a day, are left out.",
+        "parameters": [
+          {
+            "description": "One venue; all of them together when absent",
+            "in": "query",
+            "name": "venue",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "phoenix",
+                "jupiter",
+                "gmtrade"
+              ]
+            }
+          },
+          {
+            "description": "One market, by its symbol (SOL)",
+            "in": "query",
+            "name": "market",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Side of the position the trade moved",
+            "in": "query",
+            "name": "side",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "long",
+                "short"
+              ]
+            }
+          },
+          {
+            "description": "Only the trades that did one of these to their position (repeatable or comma-separated)",
+            "in": "query",
+            "name": "action",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "open",
+                  "increase",
+                  "decrease",
+                  "close",
+                  "flip"
+                ],
+                "type": "string"
+              }
+            }
+          },
+          {
+            "description": "Smallest trade, in dollars",
+            "in": "query",
+            "name": "min_usd",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "known keeps the wallets that carry a public label",
+            "in": "query",
+            "name": "scope",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "known",
+                "all"
+              ],
+              "default": "all"
+            }
+          },
+          {
+            "description": "Only the caller's tracked wallets (authenticated only)",
+            "in": "query",
+            "name": "tracked_only",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Trades of each list, at most 100",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "default": 40
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Feed"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-token": []
+          }
+        ],
+        "summary": "Last perps trades of every market",
+        "tags": [
+          "Perps"
+        ],
+        "operationId": "getPerpsFeed"
+      }
+    },
+    "/api/perps/markets": {
+      "get": {
+        "description": "Every perpetual market of Phoenix, Jupiter and GMTrade, the most traded of the day first. A market several venues list is one row under one symbol, with their totals added up. The price is the mark of the venue with an order book, else of the one that trades it most.",
+        "parameters": [
+          {
+            "description": "One venue; all of them together when absent",
+            "in": "query",
+            "name": "venue",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "phoenix",
+                "jupiter",
+                "gmtrade"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.MarketsPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-token": []
+          }
+        ],
+        "summary": "Perps markets",
+        "tags": [
+          "Perps"
+        ],
+        "operationId": "getPerpsMarkets"
+      }
+    },
+    "/api/perps/markets/{symbol}": {
+      "get": {
+        "description": "One perpetual market with the state of each venue that lists it: mark and index price, open interest, side, hourly rates, largest leverage. What traded on it is given over 5 minutes, 1, 4 and 24 hours.",
+        "parameters": [
+          {
+            "description": "Symbol of the market (SOL)",
+            "in": "path",
+            "name": "symbol",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "One venue; all of them together when absent",
+            "in": "query",
+            "name": "venue",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "phoenix",
+                "jupiter",
+                "gmtrade"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.MarketDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "no such market",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-token": []
+          }
+        ],
+        "summary": "One perps market",
+        "tags": [
+          "Perps"
+        ],
+        "operationId": "getPerpsMarketsBySymbol"
+      }
+    },
+    "/api/perps/markets/{symbol}/book": {
+      "get": {
+        "description": "The best 50 levels of each side of a market's order book on Phoenix, the one venue that has one. `order_size` is the part of a level that is orders left in the book, the rest being market makers' quotes.",
+        "parameters": [
+          {
+            "description": "Symbol of the market (SOL)",
+            "in": "path",
+            "name": "symbol",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Ladder"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "no such market, or no order book on it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-token": []
+          }
+        ],
+        "summary": "Order book of a perps market",
+        "tags": [
+          "Perps"
+        ],
+        "operationId": "getPerpsMarketsBySymbolBook"
+      }
+    },
+    "/api/perps/markets/{symbol}/candles": {
+      "get": {
+        "description": "Candles of a market, oldest first. The price is one venue's, named in `price_venue`: pass it back to keep a chart on that venue. The other figures add up every venue asked for. An interval in which nothing happened has no candle. To page back, pass the oldest `time` as `to` until `at_start` is true.",
+        "parameters": [
+          {
+            "description": "Symbol of the market (SOL)",
+            "in": "path",
+            "name": "symbol",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Length of a candle",
+            "in": "query",
+            "name": "interval",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1m",
+                "5m",
+                "15m",
+                "30m",
+                "1h",
+                "4h",
+                "1d"
+              ],
+              "default": "15m"
+            }
+          },
+          {
+            "description": "One venue; all of them together when absent",
+            "in": "query",
+            "name": "venue",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "phoenix",
+                "jupiter",
+                "gmtrade"
+              ]
+            }
+          },
+          {
+            "description": "Price charted: the mark positions are valued at, the price of the trades, or the index the venue follows",
+            "in": "query",
+            "name": "price",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "mark",
+                "trade",
+                "index"
+              ],
+              "default": "mark"
+            }
+          },
+          {
+            "description": "Venue whose price is charted; the one whose mark the market shows when absent",
+            "in": "query",
+            "name": "price_venue",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "phoenix",
+                "jupiter",
+                "gmtrade"
+              ]
+            }
+          },
+          {
+            "description": "Only candles that start at or after this time, Unix seconds",
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Only candles that start before this time, Unix seconds; now when absent",
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Most candles returned, at most 1500: the run goes back that many intervals; 500 when `from` is absent too, 1500 otherwise",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.CandlePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "no such market",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-token": []
+          }
+        ],
+        "summary": "Candles of a perps market",
+        "tags": [
+          "Perps"
+        ],
+        "operationId": "getPerpsMarketsBySymbolCandles"
+      }
+    },
+    "/api/perps/markets/{symbol}/funding": {
+      "get": {
+        "description": "What holding a position of a market cost each hour, venue by venue, the last hour first. Funding passes between longs and shorts, positive when the longs pay. Borrowing is what each side pays the pool. Both are shares of the position's value.",
+        "parameters": [
+          {
+            "description": "Symbol of the market (SOL)",
+            "in": "path",
+            "name": "symbol",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "One venue; all of them when absent",
+            "in": "query",
+            "name": "venue",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "phoenix",
+                "jupiter",
+                "gmtrade"
+              ]
+            }
+          },
+          {
+            "description": "Hours to go back, at most 720",
+            "in": "query",
+            "name": "hours",
+            "schema": {
+              "type": "integer",
+              "default": 168
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.FundingHistory"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "no such market",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-token": []
+          }
+        ],
+        "summary": "Funding of a perps market by hour",
+        "tags": [
+          "Perps"
+        ],
+        "operationId": "getPerpsMarketsBySymbolFunding"
+      }
+    },
+    "/api/perps/markets/{symbol}/liquidation-map": {
+      "get": {
+        "description": "The value of the open positions a market would close by force at each distance from its mark, every other market held still. `moves` gives what a move of 2, 5, 10 and 20 percent each way would close. Market makers are left out of everyone's positions. `without_price_usd` is the part with no liquidation price.",
+        "parameters": [
+          {
+            "description": "Symbol of the market (SOL)",
+            "in": "path",
+            "name": "symbol",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "One venue; all of them together when absent",
+            "in": "query",
+            "name": "venue",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "phoenix",
+                "jupiter",
+                "gmtrade"
+              ]
+            }
+          },
+          {
+            "description": "Whose positions: everyone's, or those of the 100 traders with the best net PnL of `period`",
+            "in": "query",
+            "name": "group",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "top100"
+              ],
+              "default": "all"
+            }
+          },
+          {
+            "description": "Period the 100 are ranked over",
+            "in": "query",
+            "name": "period",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1d",
+                "7d",
+                "30d",
+                "all"
+              ],
+              "default": "7d"
+            }
+          },
+          {
+            "description": "Only the positions of the caller's tracked wallets (authenticated only), whatever `group`",
+            "in": "query",
+            "name": "tracked_only",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.LiquidationMap"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "no such market",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-token": []
+          }
+        ],
+        "summary": "Liquidation map of a perps market",
+        "tags": [
+          "Perps"
+        ],
+        "operationId": "getPerpsMarketsBySymbolLiquidationMap"
+      }
+    },
+    "/api/perps/markets/{symbol}/liquidations": {
+      "get": {
+        "description": "The trades that closed a position by force on a market over the last 90 days, newest first. Page by passing `next_before` as `before` until it is null.",
+        "parameters": [
+          {
+            "description": "Symbol of the market (SOL)",
+            "in": "path",
+            "name": "symbol",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "One venue; all of them together when absent",
+            "in": "query",
+            "name": "venue",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "phoenix",
+                "jupiter",
+                "gmtrade"
+              ]
+            }
+          },
+          {
+            "description": "Side of the position closed",
+            "in": "query",
+            "name": "side",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "long",
+                "short"
+              ]
+            }
+          },
+          {
+            "description": "Smallest liquidation, in dollars; the list then goes back 30 days",
+            "in": "query",
+            "name": "min_usd",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "known keeps the wallets that carry a public label",
+            "in": "query",
+            "name": "scope",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "known",
+                "all"
+              ],
+              "default": "all"
+            }
+          },
+          {
+            "description": "Only the caller's tracked wallets (authenticated only)",
+            "in": "query",
+            "name": "tracked_only",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Only liquidations before this time, Unix milliseconds",
+            "in": "query",
+            "name": "before",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Page size, at most 200; a page never ends inside a millisecond and can hold a few more",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.TradePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "no such market",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-token": []
+          }
+        ],
+        "summary": "Liquidations of a perps market",
+        "tags": [
+          "Perps"
+        ],
+        "operationId": "getPerpsMarketsBySymbolLiquidations"
+      }
+    },
+    "/api/perps/markets/{symbol}/orders": {
+      "get": {
+        "description": "The orders placed on a market over the last 90 days, the last placed first, each with what became of it. Orders that never wait (market, immediate or cancel), market makers, and accounts with more than 1,000 orders or trades a day are left out. Page by passing `next_before` as `before` until it is null.",
+        "parameters": [
+          {
+            "description": "Symbol of the market (SOL)",
+            "in": "path",
+            "name": "symbol",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "One venue; all of them together when absent",
+            "in": "query",
+            "name": "venue",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "phoenix",
+                "jupiter",
+                "gmtrade"
+              ]
+            }
+          },
+          {
+            "description": "long keeps the buy orders, short the sell orders",
+            "in": "query",
+            "name": "side",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "long",
+                "short"
+              ]
+            }
+          },
+          {
+            "description": "Only orders placed before this time, Unix milliseconds",
+            "in": "query",
+            "name": "before",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Page size, at most 200; a page never ends inside a millisecond and can hold a few more",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.OrderPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "no such market",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-token": []
+          }
+        ],
+        "summary": "Orders of a perps market",
+        "tags": [
+          "Perps"
+        ],
+        "operationId": "getPerpsMarketsBySymbolOrders"
+      }
+    },
+    "/api/perps/markets/{symbol}/positions": {
+      "get": {
+        "description": "The positions open now on a market, valued at its last mark, with how they split between longs and shorts. Market makers are left out.",
+        "parameters": [
+          {
+            "description": "Symbol of the market (SOL)",
+            "in": "path",
+            "name": "symbol",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "One venue; all of them together when absent",
+            "in": "query",
+            "name": "venue",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "phoenix",
+                "jupiter",
+                "gmtrade"
+              ]
+            }
+          },
+          {
+            "description": "Side of the position",
+            "in": "query",
+            "name": "side",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "long",
+                "short"
+              ]
+            }
+          },
+          {
+            "description": "Figure the positions are ordered on",
+            "in": "query",
+            "name": "sort",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "size",
+                "open_pnl",
+                "nearest_liquidation",
+                "leverage"
+              ],
+              "default": "size"
+            }
+          },
+          {
+            "description": "Order; the nearest liquidation comes first when it is absent, the largest figure otherwise",
+            "in": "query",
+            "name": "order",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "description": "Page size, at most 200",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "default": 50
+            }
+          },
+          {
+            "description": "Rows to skip",
+            "in": "query",
+            "name": "offset",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.PositionPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "no such market",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-token": []
+          }
+        ],
+        "summary": "Open positions of a perps market",
+        "tags": [
+          "Perps"
+        ],
+        "operationId": "getPerpsMarketsBySymbolPositions"
+      }
+    },
+    "/api/perps/markets/{symbol}/top-traders": {
+      "get": {
+        "description": "The traders of a market ranked on their net PnL there over a period, each with what it holds on it now.",
+        "parameters": [
+          {
+            "description": "Symbol of the market (SOL)",
+            "in": "path",
+            "name": "symbol",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Period",
+            "in": "query",
+            "name": "period",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1d",
+                "7d",
+                "30d"
+              ],
+              "default": "7d"
+            }
+          },
+          {
+            "description": "One venue; all of them together when absent",
+            "in": "query",
+            "name": "venue",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "phoenix",
+                "jupiter",
+                "gmtrade"
+              ]
+            }
+          },
+          {
+            "description": "Currency the net PnL is ranked in",
+            "in": "query",
+            "name": "unit",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "usd",
+                "sol"
+              ],
+              "default": "usd"
+            }
+          },
+          {
+            "description": "Traders returned, at most 100",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.MarketTraders"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "no such market",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-token": []
+          }
+        ],
+        "summary": "Top traders of a perps market",
+        "tags": [
+          "Perps"
+        ],
+        "operationId": "getPerpsMarketsBySymbolTopTraders"
+      }
+    },
+    "/api/perps/markets/{symbol}/trades": {
+      "get": {
+        "description": "The trades of a market over the last 90 days, newest first. A row is all a transaction did to its trader's position; the makers on the other side are not listed. Page by passing `next_before` as `before` until it is null.",
+        "parameters": [
+          {
+            "description": "Symbol of the market (SOL)",
+            "in": "path",
+            "name": "symbol",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "One venue; all of them together when absent",
+            "in": "query",
+            "name": "venue",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "phoenix",
+                "jupiter",
+                "gmtrade"
+              ]
+            }
+          },
+          {
+            "description": "Side of the position the trade moved",
+            "in": "query",
+            "name": "side",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "long",
+                "short"
+              ]
+            }
+          },
+          {
+            "description": "Smallest trade, in dollars; the list then goes back 30 days",
+            "in": "query",
+            "name": "min_usd",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "known keeps the wallets that carry a public label",
+            "in": "query",
+            "name": "scope",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "known",
+                "all"
+              ],
+              "default": "all"
+            }
+          },
+          {
+            "description": "Only the caller's tracked wallets (authenticated only)",
+            "in": "query",
+            "name": "tracked_only",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Only trades before this time, Unix milliseconds",
+            "in": "query",
+            "name": "before",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Page size, at most 200; a page never ends inside a millisecond and can hold a few more",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.TradePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "no such market",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-token": []
+          }
+        ],
+        "summary": "Trades of a perps market",
+        "tags": [
+          "Perps"
+        ],
+        "operationId": "getPerpsMarketsBySymbolTrades"
+      }
+    },
+    "/api/perps/overview": {
+      "get": {
+        "description": "Volume, fees, liquidations, open interest and traders of a period, for all venues together and for each one. `previous` holds the same figures for the period just before. `points` cuts the period into steps of `step_seconds`, the running one included.",
+        "parameters": [
+          {
+            "description": "Period",
+            "in": "query",
+            "name": "period",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1d",
+                "7d",
+                "30d",
+                "all"
+              ],
+              "default": "7d"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Overview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-token": []
+          }
+        ],
+        "summary": "Perps overview",
+        "tags": [
+          "Perps"
+        ],
+        "operationId": "getPerpsOverview"
+      }
+    },
+    "/api/perps/positioning": {
+      "get": {
+        "description": "What the 100 traders with the best net PnL of a period hold now, market by market, beside everyone's side. On Phoenix, where every long faces a short, everyone means the traders who do not quote the market. On the other venues it is the venue's open interest.",
+        "parameters": [
+          {
+            "description": "Period the 100 are ranked over",
+            "in": "query",
+            "name": "period",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1d",
+                "7d",
+                "30d",
+                "all"
+              ],
+              "default": "7d"
+            }
+          },
+          {
+            "description": "One venue; all of them together when absent",
+            "in": "query",
+            "name": "venue",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "phoenix",
+                "jupiter",
+                "gmtrade"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Positioning"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-token": []
+          }
+        ],
+        "summary": "What the top 100 perps traders hold",
+        "tags": [
+          "Perps"
+        ],
+        "operationId": "getPerpsPositioning"
+      }
+    },
+    "/api/perps/traders": {
+      "get": {
+        "description": "Perps traders ranked on one figure of a period, with what each holds now. Net PnL is realized PnL plus funding minus fees. A rank on win rate, return, profit factor, hold or leverage needs `min_closed` closed positions. Money is a `{sol, usd}` pair in lamports and micro-dollars, or micro-dollars alone when its name ends in `_usd`.",
+        "parameters": [
+          {
+            "description": "Period",
+            "in": "query",
+            "name": "period",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1d",
+                "7d",
+                "30d",
+                "all"
+              ],
+              "default": "7d"
+            }
+          },
+          {
+            "description": "One venue; all of them together when absent",
+            "in": "query",
+            "name": "venue",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "phoenix",
+                "jupiter",
+                "gmtrade"
+              ]
+            }
+          },
+          {
+            "description": "Currency money is ranked and filtered in",
+            "in": "query",
+            "name": "unit",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "usd",
+                "sol"
+              ],
+              "default": "usd"
+            }
+          },
+          {
+            "description": "known keeps the wallets that carry a public label, all ranks everyone. When absent, known once 20 of them trade, all until then: `scope` in the answer says which. A search ignores it.",
+            "in": "query",
+            "name": "scope",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "known",
+                "all"
+              ]
+            }
+          },
+          {
+            "description": "Wallet address, or its first characters",
+            "in": "query",
+            "name": "search",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only traders with a position open now on this market, by its symbol (SOL)",
+            "in": "query",
+            "name": "market",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only traders with a position open now on this side, on `market` when it is given",
+            "in": "query",
+            "name": "side",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "long",
+                "short"
+              ]
+            }
+          },
+          {
+            "description": "Only traders that carry every one of these tags (repeatable or comma-separated)",
+            "in": "query",
+            "name": "tag",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "high-leverage",
+                  "low-leverage",
+                  "perp-scalper",
+                  "perp-swing",
+                  "long-biased",
+                  "short-biased",
+                  "market-maker",
+                  "liquidated",
+                  "funding-earner",
+                  "hedged",
+                  "perp-whale"
+                ],
+                "type": "string"
+              }
+            }
+          },
+          {
+            "description": "Figure the traders are ranked on; return leaves out those whose margin is not known",
+            "in": "query",
+            "name": "sort",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "net_pnl",
+                "return",
+                "win_rate",
+                "profit_factor",
+                "volume",
+                "funding",
+                "closed",
+                "active_days",
+                "median_hold",
+                "median_leverage",
+                "drawdown",
+                "liquidations",
+                "last_active",
+                "size_held",
+                "open_pnl",
+                "nearest_liquidation"
+              ],
+              "default": "net_pnl"
+            }
+          },
+          {
+            "description": "Order; the nearest liquidation comes first when it is absent, the largest figure otherwise",
+            "in": "query",
+            "name": "order",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "description": "Min net PnL, whole `unit`, may be negative",
+            "in": "query",
+            "name": "min_net_pnl",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "Max net PnL, whole `unit`, may be negative",
+            "in": "query",
+            "name": "max_net_pnl",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "Min return on margin, percent",
+            "in": "query",
+            "name": "min_return",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "Max return on margin, percent",
+            "in": "query",
+            "name": "max_return",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "Min win rate, percent",
+            "in": "query",
+            "name": "min_win_rate",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "Max win rate, percent",
+            "in": "query",
+            "name": "max_win_rate",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "Min profit factor",
+            "in": "query",
+            "name": "min_profit_factor",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "Max profit factor",
+            "in": "query",
+            "name": "max_profit_factor",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "Min volume, whole `unit`",
+            "in": "query",
+            "name": "min_volume",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "Max volume, whole `unit`",
+            "in": "query",
+            "name": "max_volume",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "Min funding received, whole `unit`, negative when paid",
+            "in": "query",
+            "name": "min_funding",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "Max funding received, whole `unit`, negative when paid",
+            "in": "query",
+            "name": "max_funding",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "Min share of the volume traded as a maker, percent",
+            "in": "query",
+            "name": "min_maker_share",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "Max share of the volume traded as a maker, percent",
+            "in": "query",
+            "name": "max_maker_share",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "Min share of the volume traded on longs, percent",
+            "in": "query",
+            "name": "min_long_share",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "Max share of the volume traded on longs, percent",
+            "in": "query",
+            "name": "max_long_share",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "Min closed positions",
+            "in": "query",
+            "name": "min_closed",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "Max closed positions",
+            "in": "query",
+            "name": "max_closed",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "Min fills",
+            "in": "query",
+            "name": "min_fills",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "Max fills",
+            "in": "query",
+            "name": "max_fills",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "Min days with a trade",
+            "in": "query",
+            "name": "min_active_days",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "Max days with a trade",
+            "in": "query",
+            "name": "max_active_days",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "Min markets traded",
+            "in": "query",
+            "name": "min_markets",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "Max markets traded",
+            "in": "query",
+            "name": "max_markets",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "Min median hold, seconds",
+            "in": "query",
+            "name": "min_median_hold",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "Max median hold, seconds",
+            "in": "query",
+            "name": "max_median_hold",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "Min median leverage (10 for 10×)",
+            "in": "query",
+            "name": "min_median_leverage",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "Max median leverage (10 for 10×)",
+            "in": "query",
+            "name": "max_median_leverage",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "Min drawdown, whole `unit`, a positive number",
+            "in": "query",
+            "name": "min_drawdown",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "Max drawdown, whole `unit`, a positive number",
+            "in": "query",
+            "name": "max_drawdown",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "Min liquidations",
+            "in": "query",
+            "name": "min_liquidations",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "Max liquidations",
+            "in": "query",
+            "name": "max_liquidations",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "Min value of the positions open now, whole `unit`",
+            "in": "query",
+            "name": "min_size_held",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "Max value of the positions open now, whole `unit`",
+            "in": "query",
+            "name": "max_size_held",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "Min result of the positions open now, whole `unit`",
+            "in": "query",
+            "name": "min_open_pnl",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "Max result of the positions open now, whole `unit`",
+            "in": "query",
+            "name": "max_open_pnl",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "Min distance from the mark to the nearest liquidation price, percent",
+            "in": "query",
+            "name": "min_nearest_liquidation",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "Max distance from the mark to the nearest liquidation price, percent",
+            "in": "query",
+            "name": "max_nearest_liquidation",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "description": "Page size, at most 100",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "default": 50
+            }
+          },
+          {
+            "description": "Rows to skip",
+            "in": "query",
+            "name": "offset",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.BoardPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "no such market",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-token": []
+          }
+        ],
+        "summary": "Perps leaderboard",
+        "tags": [
+          "Perps"
+        ],
+        "operationId": "getPerpsTraders"
+      }
+    },
+    "/api/perps/traders/{wallet}": {
+      "get": {
+        "description": "The figures of a wallet over 1, 7 and 30 days and since its first trade, with what it holds now. There is one entry per venue, and one with an empty `venue` for all of them together. A wallet that never traded a perpetual answers `traded: false`.",
+        "parameters": [
+          {
+            "description": "Wallet address",
+            "in": "path",
+            "name": "wallet",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.TraderPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-token": []
+          }
+        ],
+        "summary": "Perps figures of a wallet",
+        "tags": [
+          "Perps"
+        ],
+        "operationId": "getPerpsTradersByWallet"
+      }
+    },
+    "/api/perps/traders/{wallet}/closed": {
+      "get": {
+        "description": "The positions a wallet closed, the last closed first, each from its opening to its close. Page by passing `next_before` as `before` until it is null.",
+        "parameters": [
+          {
+            "description": "Wallet address",
+            "in": "path",
+            "name": "wallet",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "One venue; all of them together when absent",
+            "in": "query",
+            "name": "venue",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "phoenix",
+                "jupiter",
+                "gmtrade"
+              ]
+            }
+          },
+          {
+            "description": "One market, by its symbol (SOL)",
+            "in": "query",
+            "name": "market",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Side of the position",
+            "in": "query",
+            "name": "side",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "long",
+                "short"
+              ]
+            }
+          },
+          {
+            "description": "Only positions closed before this time, Unix milliseconds",
+            "in": "query",
+            "name": "before",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Page size, at most 200; a page never ends inside a millisecond and can hold a few more",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.ClosedPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-token": []
+          }
+        ],
+        "summary": "Closed perps positions of a wallet",
+        "tags": [
+          "Perps"
+        ],
+        "operationId": "getPerpsTradersByWalletClosed"
+      }
+    },
+    "/api/perps/traders/{wallet}/fills": {
+      "get": {
+        "description": "The trades of a wallet over the last 90 days, newest first, one row for all a transaction did to one position. `realized` is before fees and funding, null when nothing was closed or when its cost is not known. Page by passing `next_before` as `before` until it is null.",
+        "parameters": [
+          {
+            "description": "Wallet address",
+            "in": "path",
+            "name": "wallet",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "One venue; all of them together when absent",
+            "in": "query",
+            "name": "venue",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "phoenix",
+                "jupiter",
+                "gmtrade"
+              ]
+            }
+          },
+          {
+            "description": "One market, by its symbol (SOL)",
+            "in": "query",
+            "name": "market",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Side of the position the trade moved",
+            "in": "query",
+            "name": "side",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "long",
+                "short"
+              ]
+            }
+          },
+          {
+            "description": "Only trades before this time, Unix milliseconds",
+            "in": "query",
+            "name": "before",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Page size, at most 200; a page never ends inside a millisecond and can hold a few more",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.TradePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-token": []
+          }
+        ],
+        "summary": "Perps trades of a wallet",
+        "tags": [
+          "Perps"
+        ],
+        "operationId": "getPerpsTradersByWalletFills"
+      }
+    },
+    "/api/perps/traders/{wallet}/funding": {
+      "get": {
+        "description": "The funding a wallet received or paid over the last 90 days, newest first, a negative amount being paid. Jupiter has no funding. Page by passing `next_before` as `before` until it is null.",
+        "parameters": [
+          {
+            "description": "Wallet address",
+            "in": "path",
+            "name": "wallet",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "One venue; all of them together when absent",
+            "in": "query",
+            "name": "venue",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "phoenix",
+                "jupiter",
+                "gmtrade"
+              ]
+            }
+          },
+          {
+            "description": "One market, by its symbol (SOL)",
+            "in": "query",
+            "name": "market",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Side of the position",
+            "in": "query",
+            "name": "side",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "long",
+                "short"
+              ]
+            }
+          },
+          {
+            "description": "Only payments before this time, Unix milliseconds",
+            "in": "query",
+            "name": "before",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Page size, at most 200; a page never ends inside a millisecond and can hold a few more",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.FundingPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-token": []
+          }
+        ],
+        "summary": "Funding payments of a wallet",
+        "tags": [
+          "Perps"
+        ],
+        "operationId": "getPerpsTradersByWalletFunding"
+      }
+    },
+    "/api/perps/traders/{wallet}/liquidations": {
+      "get": {
+        "description": "The trades that closed a wallet's positions by force over the last 90 days, newest first. Page by passing `next_before` as `before` until it is null.",
+        "parameters": [
+          {
+            "description": "Wallet address",
+            "in": "path",
+            "name": "wallet",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "One venue; all of them together when absent",
+            "in": "query",
+            "name": "venue",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "phoenix",
+                "jupiter",
+                "gmtrade"
+              ]
+            }
+          },
+          {
+            "description": "One market, by its symbol (SOL)",
+            "in": "query",
+            "name": "market",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Side of the position closed",
+            "in": "query",
+            "name": "side",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "long",
+                "short"
+              ]
+            }
+          },
+          {
+            "description": "Only liquidations before this time, Unix milliseconds",
+            "in": "query",
+            "name": "before",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Page size, at most 200; a page never ends inside a millisecond and can hold a few more",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.TradePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-token": []
+          }
+        ],
+        "summary": "Liquidations of a wallet",
+        "tags": [
+          "Perps"
+        ],
+        "operationId": "getPerpsTradersByWalletLiquidations"
+      }
+    },
+    "/api/perps/traders/{wallet}/markets": {
+      "get": {
+        "description": "What a wallet made on each market over a period, the best result first, longs and shorts apart. `best` and `worst` are the closed positions that made and lost the most.",
+        "parameters": [
+          {
+            "description": "Wallet address",
+            "in": "path",
+            "name": "wallet",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Period",
+            "in": "query",
+            "name": "period",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1d",
+                "7d",
+                "30d",
+                "all"
+              ],
+              "default": "7d"
+            }
+          },
+          {
+            "description": "One venue; all of them together when absent",
+            "in": "query",
+            "name": "venue",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "phoenix",
+                "jupiter",
+                "gmtrade"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.TraderMarkets"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-token": []
+          }
+        ],
+        "summary": "Perps results of a wallet by market",
+        "tags": [
+          "Perps"
+        ],
+        "operationId": "getPerpsTradersByWalletMarkets"
+      }
+    },
+    "/api/perps/traders/{wallet}/orders": {
+      "get": {
+        "description": "The orders a wallet placed over the last 90 days, the last placed first, each with what became of it. Page by passing `next_before` as `before` until it is null.",
+        "parameters": [
+          {
+            "description": "Wallet address",
+            "in": "path",
+            "name": "wallet",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "One venue; all of them together when absent",
+            "in": "query",
+            "name": "venue",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "phoenix",
+                "jupiter",
+                "gmtrade"
+              ]
+            }
+          },
+          {
+            "description": "One market, by its symbol (SOL)",
+            "in": "query",
+            "name": "market",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "long keeps the buy orders, short the sell orders",
+            "in": "query",
+            "name": "side",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "long",
+                "short"
+              ]
+            }
+          },
+          {
+            "description": "Only orders placed before this time, Unix milliseconds",
+            "in": "query",
+            "name": "before",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Page size, at most 200; a page never ends inside a millisecond and can hold a few more",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.OrderPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-token": []
+          }
+        ],
+        "summary": "Perps orders of a wallet",
+        "tags": [
+          "Perps"
+        ],
+        "operationId": "getPerpsTradersByWalletOrders"
+      }
+    },
+    "/api/perps/traders/{wallet}/pnl": {
+      "get": {
+        "description": "The net PnL of a wallet: `points` has one per hour of the period with a result, or per day with `period=all`. `days` has every UTC day with a result since the first trade. Each point is the result of its own step, not a running total.",
+        "parameters": [
+          {
+            "description": "Wallet address",
+            "in": "path",
+            "name": "wallet",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Period of the points",
+            "in": "query",
+            "name": "period",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1d",
+                "7d",
+                "30d",
+                "all"
+              ],
+              "default": "7d"
+            }
+          },
+          {
+            "description": "One venue; all of them together when absent",
+            "in": "query",
+            "name": "venue",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "phoenix",
+                "jupiter",
+                "gmtrade"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.PnlSeries"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-token": []
+          }
+        ],
+        "summary": "Perps PnL of a wallet over time",
+        "tags": [
+          "Perps"
+        ],
+        "operationId": "getPerpsTradersByWalletPnl"
+      }
+    },
+    "/api/perps/traders/{wallet}/positions": {
+      "get": {
+        "description": "Every position a wallet has open now, the largest first, valued at its market's last mark. Each comes with its liquidation price and the nearest stop and take-profit waiting on it.",
+        "parameters": [
+          {
+            "description": "Wallet address",
+            "in": "path",
+            "name": "wallet",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "One venue; all of them together when absent",
+            "in": "query",
+            "name": "venue",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "phoenix",
+                "jupiter",
+                "gmtrade"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.TraderPositions"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-token": []
+          }
+        ],
+        "summary": "Open perps positions of a wallet",
+        "tags": [
+          "Perps"
+        ],
+        "operationId": "getPerpsTradersByWalletPositions"
+      }
+    },
     "/api/program-logos/{programID}": {
       "get": {
         "parameters": [
@@ -11835,6 +14733,2685 @@
         },
         "type": "object"
       },
+      "pulsight_internal_core_domain_perps.Action": {
+        "enum": [
+          "open",
+          "increase",
+          "decrease",
+          "close",
+          "flip",
+          "adjust"
+        ],
+        "type": "string",
+        "x-enum-varnames": [
+          "ActionOpen",
+          "ActionIncrease",
+          "ActionDecrease",
+          "ActionClose",
+          "ActionFlip",
+          "ActionAdjust"
+        ]
+      },
+      "pulsight_internal_core_domain_perps.Activity": {
+        "properties": {
+          "bought_usd": {
+            "type": "integer"
+          },
+          "change": {
+            "description": "The move of the mark price. Null when the price at the start of the window is not\nknown.",
+            "type": "number",
+            "nullable": true
+          },
+          "liquidated_long_usd": {
+            "type": "integer"
+          },
+          "liquidated_short_usd": {
+            "type": "integer"
+          },
+          "sold_usd": {
+            "type": "integer"
+          },
+          "traders": {
+            "type": "integer"
+          },
+          "trades": {
+            "type": "integer"
+          },
+          "volume": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+          },
+          "window": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Window"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.BoardPage": {
+        "properties": {
+          "computed_at": {
+            "description": "When the period's figures were last computed.",
+            "type": "string",
+            "nullable": true
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.BoardRow"
+            },
+            "type": "array"
+          },
+          "min_closed": {
+            "description": "How many closed positions a trader needs to rank on win rate, return, profit\nfactor, hold time or leverage.",
+            "type": "integer"
+          },
+          "period": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Period"
+          },
+          "scope": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Scope"
+              }
+            ],
+            "description": "Which traders are ranked. When the request names none: the known ones once enough\nof them trade, else all."
+          },
+          "total": {
+            "type": "integer"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Unit"
+          },
+          "venue": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Venue"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.BoardRow": {
+        "properties": {
+          "active_days": {
+            "description": "How many days had a trade.",
+            "type": "integer"
+          },
+          "best": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+              }
+            ],
+            "nullable": true
+          },
+          "cancels": {
+            "type": "integer"
+          },
+          "closed": {
+            "type": "integer"
+          },
+          "drawdown": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+              }
+            ],
+            "description": "The deepest fall of the realized result from its highest point."
+          },
+          "drawdown_share": {
+            "type": "number",
+            "nullable": true
+          },
+          "expiries": {
+            "type": "integer"
+          },
+          "fees": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+          },
+          "fills": {
+            "type": "integer"
+          },
+          "funding": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+              }
+            ],
+            "description": "What funding payments brought in. Negative when the trader paid."
+          },
+          "held": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Held"
+          },
+          "label": {
+            "type": "string"
+          },
+          "label_type": {
+            "type": "string"
+          },
+          "largest_position_usd": {
+            "type": "integer"
+          },
+          "last_active_at": {
+            "type": "string",
+            "nullable": true
+          },
+          "liquidated_usd": {
+            "type": "integer"
+          },
+          "liquidation_result": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+              }
+            ],
+            "description": "What the liquidations left the trader, fees included."
+          },
+          "liquidations": {
+            "type": "integer"
+          },
+          "long_net": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+          },
+          "long_volume_usd": {
+            "type": "integer"
+          },
+          "loss": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+          },
+          "maker_volume_usd": {
+            "type": "integer"
+          },
+          "margin_usd": {
+            "description": "The most margin each account held while its positions were open, added up.",
+            "type": "integer"
+          },
+          "markets": {
+            "type": "integer"
+          },
+          "median_hold_seconds": {
+            "description": "How long the median closed position was held.",
+            "type": "number",
+            "nullable": true
+          },
+          "median_leverage": {
+            "description": "The median of the highest leverage of each closed position.",
+            "type": "number",
+            "nullable": true
+          },
+          "net": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+              }
+            ],
+            "description": "What was realized, less the fees, plus the funding."
+          },
+          "opened": {
+            "type": "integer"
+          },
+          "orders": {
+            "type": "integer"
+          },
+          "peak_leverage": {
+            "type": "number",
+            "nullable": true
+          },
+          "period": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Period"
+          },
+          "positions": {
+            "description": "The largest positions open now, up to four.",
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.HeldPosition"
+            },
+            "type": "array"
+          },
+          "profit": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+              }
+            ],
+            "description": "The results of the winning positions, added up. `loss` adds up those of the losing\nones."
+          },
+          "profit_factor": {
+            "type": "number",
+            "nullable": true
+          },
+          "profit_factor_sol": {
+            "type": "number",
+            "nullable": true
+          },
+          "quotes": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Quotes"
+              }
+            ],
+            "description": "How a market maker quotes. Null for everyone else.",
+            "nullable": true
+          },
+          "rank": {
+            "type": "integer"
+          },
+          "realized": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+          },
+          "return": {
+            "description": "`net` over `margin_usd`, in dollars. Null when the margin of an account is not\nknown.",
+            "type": "number",
+            "nullable": true
+          },
+          "short_net": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+          },
+          "short_volume_usd": {
+            "type": "integer"
+          },
+          "stops": {
+            "type": "integer"
+          },
+          "tags": {
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Tag"
+            },
+            "type": "array"
+          },
+          "take_profits": {
+            "type": "integer"
+          },
+          "venue": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Venue"
+              }
+            ],
+            "description": "Empty for all venues together."
+          },
+          "volume": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+          },
+          "wallet_address": {
+            "type": "string"
+          },
+          "win_rate": {
+            "type": "number",
+            "nullable": true
+          },
+          "win_rate_sol": {
+            "type": "number",
+            "nullable": true
+          },
+          "won": {
+            "description": "Closed positions with a result above zero in dollars.",
+            "type": "integer"
+          },
+          "won_sol": {
+            "description": "The same count, judged in SOL.",
+            "type": "integer"
+          },
+          "worst": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.Candle": {
+        "properties": {
+          "bought_usd": {
+            "type": "integer"
+          },
+          "close": {
+            "type": "number"
+          },
+          "high": {
+            "type": "number"
+          },
+          "liquidated_long_usd": {
+            "type": "integer"
+          },
+          "liquidated_short_usd": {
+            "type": "integer"
+          },
+          "low": {
+            "type": "number"
+          },
+          "open": {
+            "type": "number"
+          },
+          "open_interest_usd": {
+            "description": "What is open at the end of the candle. Null until a venue states it.",
+            "type": "integer",
+            "nullable": true
+          },
+          "time": {
+            "description": "When the candle starts, in Unix seconds.",
+            "type": "integer"
+          },
+          "trades": {
+            "type": "integer"
+          },
+          "volume": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.CandlePage": {
+        "properties": {
+          "at_start": {
+            "description": "True when nothing older is stored.",
+            "type": "boolean"
+          },
+          "interval": {
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Candle"
+            },
+            "type": "array"
+          },
+          "market": {
+            "type": "string"
+          },
+          "price": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.PriceKind"
+          },
+          "price_venue": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Venue"
+          },
+          "venue": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Venue"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.Cause": {
+        "enum": [
+          "order",
+          "trigger",
+          "stop_loss",
+          "take_profit",
+          "liquidation",
+          "auto_deleverage",
+          "market_shutdown"
+        ],
+        "type": "string",
+        "x-enum-varnames": [
+          "CauseOrder",
+          "CauseTrigger",
+          "CauseStopLoss",
+          "CauseTakeProfit",
+          "CauseLiquidation",
+          "CauseAutoDeleverage",
+          "CauseMarketShutdown"
+        ]
+      },
+      "pulsight_internal_core_domain_perps.Class": {
+        "enum": [
+          "crypto",
+          "stocks",
+          "commodities",
+          "forex",
+          "indices",
+          "other"
+        ],
+        "type": "string",
+        "x-enum-varnames": [
+          "ClassCrypto",
+          "ClassStocks",
+          "ClassCommodities",
+          "ClassForex",
+          "ClassIndices",
+          "ClassOther"
+        ]
+      },
+      "pulsight_internal_core_domain_perps.ClosedPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.ClosedPosition"
+            },
+            "type": "array"
+          },
+          "next_before": {
+            "type": "integer",
+            "nullable": true
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.ClosedPosition": {
+        "properties": {
+          "closed_at": {
+            "type": "string"
+          },
+          "closed_by": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Cause"
+              }
+            ],
+            "description": "`order`, `stop_loss`, `take_profit`, `liquidation`, `auto_deleverage` or\n`market_shutdown`."
+          },
+          "entry_price": {
+            "type": "number",
+            "nullable": true
+          },
+          "exit_price": {
+            "type": "number",
+            "nullable": true
+          },
+          "fees": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+          },
+          "fills": {
+            "type": "integer"
+          },
+          "funding": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+          },
+          "hold_seconds": {
+            "type": "number"
+          },
+          "id": {
+            "type": "string"
+          },
+          "leverage": {
+            "type": "number",
+            "nullable": true
+          },
+          "liquidated": {
+            "type": "boolean"
+          },
+          "margin_usd": {
+            "type": "integer",
+            "nullable": true
+          },
+          "market": {
+            "type": "string"
+          },
+          "net": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+              }
+            ],
+            "description": "What was realized, less the fees, plus the funding."
+          },
+          "opened_at": {
+            "type": "string"
+          },
+          "partial": {
+            "description": "True when part of its cost or of its result is not known.",
+            "type": "boolean"
+          },
+          "realized": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+          },
+          "return": {
+            "description": "`net` over the most margin it held, in dollars.",
+            "type": "number",
+            "nullable": true
+          },
+          "side": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Side"
+          },
+          "size": {
+            "description": "The most the position reached, like `value_usd`.",
+            "type": "number"
+          },
+          "value_usd": {
+            "type": "integer"
+          },
+          "venue": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Venue"
+          },
+          "volume": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.Extreme": {
+        "properties": {
+          "closed_at": {
+            "type": "string"
+          },
+          "market": {
+            "type": "string"
+          },
+          "net": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+          },
+          "side": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Side"
+          },
+          "venue": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Venue"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.Feed": {
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "closed": {
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.FeedTrade"
+            },
+            "type": "array"
+          },
+          "last_hour": {
+            "properties": {
+              "closed": {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.FeedCount"
+              },
+              "liquidated": {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.FeedCount"
+              },
+              "opened": {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.FeedCount"
+              }
+            },
+            "type": "object"
+          },
+          "liquidated": {
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.FeedTrade"
+            },
+            "type": "array"
+          },
+          "opened": {
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.FeedTrade"
+            },
+            "type": "array"
+          },
+          "through_slot": {
+            "description": "The last slot read. The live stream follows from there.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.FeedCount": {
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "value_usd": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.FeedTrade": {
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Action"
+          },
+          "at": {
+            "type": "string"
+          },
+          "cause": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Cause"
+          },
+          "fees": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+          },
+          "filled_as": {
+            "description": "The trader's part in the trade: `taker`, `maker`, `quoter` (a market maker's\nquote) or `matched` (the venue moved the position itself).",
+            "enum": [
+              "taker",
+              "maker",
+              "quoter",
+              "matched"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "label_type": {
+            "type": "string"
+          },
+          "leverage": {
+            "description": "What the position uses after the trade or, once closed, what it used until then.",
+            "type": "number",
+            "nullable": true
+          },
+          "margin_usd": {
+            "type": "integer",
+            "nullable": true
+          },
+          "market": {
+            "type": "string"
+          },
+          "price": {
+            "type": "number",
+            "nullable": true
+          },
+          "realized": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+              }
+            ],
+            "description": "The result before fees and funding. Null when nothing was closed, or when the cost\nof what was closed is not known.",
+            "nullable": true
+          },
+          "return": {
+            "description": "What was realized, less the fees, over the margin behind the part closed. Null\nwhen its cost or its leverage is not known.",
+            "type": "number",
+            "nullable": true
+          },
+          "side": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Side"
+              }
+            ],
+            "description": "The side of the position the trade moved."
+          },
+          "signature": {
+            "description": "Empty when the transaction is not on record.",
+            "type": "string"
+          },
+          "size": {
+            "type": "number"
+          },
+          "tags": {
+            "description": "The trader's tags, from the last 30 days and from what they hold now.",
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Tag"
+            },
+            "type": "array"
+          },
+          "value": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+              }
+            ],
+            "description": "The size at the price traded."
+          },
+          "venue": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Venue"
+          },
+          "wallet_address": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.Figures": {
+        "properties": {
+          "active_days": {
+            "description": "How many days had a trade.",
+            "type": "integer"
+          },
+          "best": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+              }
+            ],
+            "nullable": true
+          },
+          "cancels": {
+            "type": "integer"
+          },
+          "closed": {
+            "type": "integer"
+          },
+          "drawdown": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+              }
+            ],
+            "description": "The deepest fall of the realized result from its highest point."
+          },
+          "drawdown_share": {
+            "type": "number",
+            "nullable": true
+          },
+          "expiries": {
+            "type": "integer"
+          },
+          "fees": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+          },
+          "fills": {
+            "type": "integer"
+          },
+          "funding": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+              }
+            ],
+            "description": "What funding payments brought in. Negative when the trader paid."
+          },
+          "largest_position_usd": {
+            "type": "integer"
+          },
+          "last_active_at": {
+            "type": "string",
+            "nullable": true
+          },
+          "liquidated_usd": {
+            "type": "integer"
+          },
+          "liquidation_result": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+              }
+            ],
+            "description": "What the liquidations left the trader, fees included."
+          },
+          "liquidations": {
+            "type": "integer"
+          },
+          "long_net": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+          },
+          "long_volume_usd": {
+            "type": "integer"
+          },
+          "loss": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+          },
+          "maker_volume_usd": {
+            "type": "integer"
+          },
+          "margin_usd": {
+            "description": "The most margin each account held while its positions were open, added up.",
+            "type": "integer"
+          },
+          "markets": {
+            "type": "integer"
+          },
+          "median_hold_seconds": {
+            "description": "How long the median closed position was held.",
+            "type": "number",
+            "nullable": true
+          },
+          "median_leverage": {
+            "description": "The median of the highest leverage of each closed position.",
+            "type": "number",
+            "nullable": true
+          },
+          "net": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+              }
+            ],
+            "description": "What was realized, less the fees, plus the funding."
+          },
+          "opened": {
+            "type": "integer"
+          },
+          "orders": {
+            "type": "integer"
+          },
+          "peak_leverage": {
+            "type": "number",
+            "nullable": true
+          },
+          "period": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Period"
+          },
+          "profit": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+              }
+            ],
+            "description": "The results of the winning positions, added up. `loss` adds up those of the losing\nones."
+          },
+          "profit_factor": {
+            "type": "number",
+            "nullable": true
+          },
+          "profit_factor_sol": {
+            "type": "number",
+            "nullable": true
+          },
+          "quotes": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Quotes"
+              }
+            ],
+            "description": "How a market maker quotes. Null for everyone else.",
+            "nullable": true
+          },
+          "realized": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+          },
+          "return": {
+            "description": "`net` over `margin_usd`, in dollars. Null when the margin of an account is not\nknown.",
+            "type": "number",
+            "nullable": true
+          },
+          "short_net": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+          },
+          "short_volume_usd": {
+            "type": "integer"
+          },
+          "stops": {
+            "type": "integer"
+          },
+          "tags": {
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Tag"
+            },
+            "type": "array"
+          },
+          "take_profits": {
+            "type": "integer"
+          },
+          "venue": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Venue"
+              }
+            ],
+            "description": "Empty for all venues together."
+          },
+          "volume": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+          },
+          "win_rate": {
+            "type": "number",
+            "nullable": true
+          },
+          "win_rate_sol": {
+            "type": "number",
+            "nullable": true
+          },
+          "won": {
+            "description": "Closed positions with a result above zero in dollars.",
+            "type": "integer"
+          },
+          "won_sol": {
+            "description": "The same count, judged in SOL.",
+            "type": "integer"
+          },
+          "worst": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.FundingExtreme": {
+        "properties": {
+          "hourly": {
+            "type": "number"
+          },
+          "market": {
+            "type": "string"
+          },
+          "venue": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Venue"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.FundingHistory": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.FundingHour"
+            },
+            "type": "array"
+          },
+          "market": {
+            "type": "string"
+          },
+          "venue": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Venue"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.FundingHour": {
+        "properties": {
+          "hour": {
+            "type": "string"
+          },
+          "mark_price": {
+            "type": "number",
+            "nullable": true
+          },
+          "open_interest_usd": {
+            "type": "integer",
+            "nullable": true
+          },
+          "rates": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Rates"
+          },
+          "venue": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Venue"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.FundingPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.FundingPayment"
+            },
+            "type": "array"
+          },
+          "next_before": {
+            "type": "integer",
+            "nullable": true
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.FundingPayment": {
+        "properties": {
+          "amount": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+              }
+            ],
+            "description": "Negative when the trader paid."
+          },
+          "at": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "market": {
+            "type": "string"
+          },
+          "side": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Side"
+          },
+          "size": {
+            "type": "number"
+          },
+          "venue": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Venue"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.Held": {
+        "properties": {
+          "long_usd": {
+            "type": "integer"
+          },
+          "nearest_liquidation": {
+            "description": "The smallest distance to a liquidation price, as a share of the mark price.",
+            "type": "number",
+            "nullable": true
+          },
+          "nearest_market": {
+            "description": "The market of that liquidation price. Empty when there is none.",
+            "type": "string"
+          },
+          "positions": {
+            "type": "integer"
+          },
+          "short_usd": {
+            "type": "integer"
+          },
+          "unpriced": {
+            "type": "integer"
+          },
+          "unrealized_usd": {
+            "description": "Leaves out the positions counted in `unpriced`.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.HeldPosition": {
+        "properties": {
+          "leverage": {
+            "type": "number",
+            "nullable": true
+          },
+          "liquidation_distance": {
+            "type": "number",
+            "nullable": true
+          },
+          "market": {
+            "type": "string"
+          },
+          "side": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Side"
+          },
+          "unrealized_usd": {
+            "type": "integer",
+            "nullable": true
+          },
+          "value_usd": {
+            "type": "integer"
+          },
+          "venue": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Venue"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.Ladder": {
+        "properties": {
+          "asks": {
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Level"
+            },
+            "type": "array"
+          },
+          "at": {
+            "type": "string"
+          },
+          "bids": {
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Level"
+            },
+            "type": "array"
+          },
+          "market": {
+            "type": "string"
+          },
+          "mid": {
+            "type": "number",
+            "nullable": true
+          },
+          "spread_bps": {
+            "description": "The distance between the best prices, in hundredths of a percent.",
+            "type": "number",
+            "nullable": true
+          },
+          "venue": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Venue"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.Level": {
+        "properties": {
+          "order_size": {
+            "description": "The part of `size` that is orders left in the book. The rest is what market makers\nquote.",
+            "type": "number"
+          },
+          "price": {
+            "type": "number"
+          },
+          "size": {
+            "type": "number"
+          },
+          "total_usd": {
+            "description": "The value of every level from the best price to this one.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.LiquidationBucket": {
+        "properties": {
+          "distance": {
+            "description": "The far edge of the step, as a share of the mark price. Negative below it.",
+            "type": "number"
+          },
+          "long_usd": {
+            "type": "integer"
+          },
+          "positions": {
+            "type": "integer"
+          },
+          "price": {
+            "type": "number",
+            "nullable": true
+          },
+          "short_usd": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.LiquidationGroup": {
+        "enum": [
+          "all",
+          "top100",
+          "tracked"
+        ],
+        "type": "string",
+        "x-enum-varnames": [
+          "GroupAll",
+          "GroupTop",
+          "GroupTracked"
+        ]
+      },
+      "pulsight_internal_core_domain_perps.LiquidationMap": {
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "buckets": {
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.LiquidationBucket"
+            },
+            "type": "array"
+          },
+          "group": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.LiquidationGroup"
+              }
+            ],
+            "description": "Whose positions are counted: `all`, `top100` or `tracked`."
+          },
+          "mark_price": {
+            "type": "number",
+            "nullable": true
+          },
+          "market": {
+            "type": "string"
+          },
+          "moves": {
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.LiquidationMove"
+            },
+            "type": "array"
+          },
+          "positions": {
+            "type": "integer"
+          },
+          "side": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.SideShare"
+              }
+            ],
+            "description": "What the group holds on each side of this market."
+          },
+          "step": {
+            "description": "The width of a bucket, as a share of the mark price.",
+            "type": "number"
+          },
+          "venue": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Venue"
+          },
+          "without_price_usd": {
+            "description": "The value of the positions whose liquidation price is not known, or that this\nmarket alone cannot close.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.LiquidationMove": {
+        "properties": {
+          "move": {
+            "type": "number"
+          },
+          "positions": {
+            "type": "integer"
+          },
+          "price": {
+            "type": "number",
+            "nullable": true
+          },
+          "value_usd": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.Market": {
+        "properties": {
+          "change_24h": {
+            "type": "number",
+            "nullable": true
+          },
+          "class": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Class"
+          },
+          "funding_hourly": {
+            "description": "The last hour's funding on `funding_venue`, the venue with the most open interest\namong those that have one.",
+            "type": "number",
+            "nullable": true
+          },
+          "funding_venue": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Venue"
+          },
+          "liquidated_24h_long_usd": {
+            "type": "integer"
+          },
+          "liquidated_24h_short_usd": {
+            "type": "integer"
+          },
+          "liquidated_24h_usd": {
+            "type": "integer"
+          },
+          "mark_price": {
+            "type": "number",
+            "nullable": true
+          },
+          "max_leverage": {
+            "type": "number",
+            "nullable": true
+          },
+          "name": {
+            "type": "string"
+          },
+          "open_interest_usd": {
+            "type": "integer",
+            "nullable": true
+          },
+          "price_venue": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Venue"
+              }
+            ],
+            "description": "The venue the price comes from: the one with an order book, else the one that\ntrades the market most."
+          },
+          "side": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.SideShare"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "traders_24h": {
+            "type": "integer"
+          },
+          "trend": {
+            "description": "The mark price at the end of each of the last hours, oldest first.",
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "venues": {
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Venue"
+            },
+            "type": "array"
+          },
+          "volume_24h": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.MarketDetail": {
+        "properties": {
+          "activity": {
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Activity"
+            },
+            "type": "array"
+          },
+          "at": {
+            "type": "string"
+          },
+          "by_venue": {
+            "description": "Every venue that lists the market, whichever one the request names.",
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.VenueState"
+            },
+            "type": "array"
+          },
+          "change_24h": {
+            "type": "number",
+            "nullable": true
+          },
+          "class": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Class"
+          },
+          "funding_hourly": {
+            "description": "The last hour's funding on `funding_venue`, the venue with the most open interest\namong those that have one.",
+            "type": "number",
+            "nullable": true
+          },
+          "funding_venue": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Venue"
+          },
+          "liquidated_24h_long_usd": {
+            "type": "integer"
+          },
+          "liquidated_24h_short_usd": {
+            "type": "integer"
+          },
+          "liquidated_24h_usd": {
+            "type": "integer"
+          },
+          "mark_price": {
+            "type": "number",
+            "nullable": true
+          },
+          "max_leverage": {
+            "type": "number",
+            "nullable": true
+          },
+          "name": {
+            "type": "string"
+          },
+          "open_interest_usd": {
+            "type": "integer",
+            "nullable": true
+          },
+          "price_venue": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Venue"
+              }
+            ],
+            "description": "The venue the price comes from: the one with an order book, else the one that\ntrades the market most."
+          },
+          "side": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.SideShare"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "traders_24h": {
+            "type": "integer"
+          },
+          "trend": {
+            "description": "The mark price at the end of each of the last hours, oldest first.",
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "venue": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Venue"
+          },
+          "venues": {
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Venue"
+            },
+            "type": "array"
+          },
+          "volume_24h": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.MarketPositioning": {
+        "properties": {
+          "class": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Class"
+          },
+          "everyone": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.SideShare"
+          },
+          "market": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "top": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.SideShare"
+          },
+          "traders": {
+            "description": "How many of the best traders hold it.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.MarketResult": {
+        "properties": {
+          "closed": {
+            "type": "integer"
+          },
+          "liquidations": {
+            "type": "integer"
+          },
+          "long_net": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+          },
+          "market": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "net": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+          },
+          "peak_leverage": {
+            "type": "number",
+            "nullable": true
+          },
+          "short_net": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+          },
+          "venues": {
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Venue"
+            },
+            "type": "array"
+          },
+          "volume": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+          },
+          "win_rate": {
+            "type": "number",
+            "nullable": true
+          },
+          "win_rate_sol": {
+            "type": "number",
+            "nullable": true
+          },
+          "won": {
+            "type": "integer"
+          },
+          "won_sol": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.MarketTrader": {
+        "properties": {
+          "closed": {
+            "type": "integer"
+          },
+          "held": {
+            "description": "What the trader has open on this market now.",
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.HeldPosition"
+            },
+            "type": "array"
+          },
+          "label": {
+            "type": "string"
+          },
+          "label_type": {
+            "type": "string"
+          },
+          "liquidations": {
+            "type": "integer"
+          },
+          "long_net": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+          },
+          "market": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "net": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+          },
+          "peak_leverage": {
+            "type": "number",
+            "nullable": true
+          },
+          "rank": {
+            "type": "integer"
+          },
+          "short_net": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+          },
+          "venues": {
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Venue"
+            },
+            "type": "array"
+          },
+          "volume": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+          },
+          "wallet_address": {
+            "type": "string"
+          },
+          "win_rate": {
+            "type": "number",
+            "nullable": true
+          },
+          "win_rate_sol": {
+            "type": "number",
+            "nullable": true
+          },
+          "won": {
+            "type": "integer"
+          },
+          "won_sol": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.MarketTraders": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.MarketTrader"
+            },
+            "type": "array"
+          },
+          "market": {
+            "type": "string"
+          },
+          "period": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Period"
+          },
+          "venue": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Venue"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.MarketsPage": {
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Market"
+            },
+            "type": "array"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.MarketsSummary"
+          },
+          "venue": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Venue"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.MarketsSummary": {
+        "properties": {
+          "by_venue": {
+            "description": "The volume of the last day by venue, largest first.",
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.VenueVolume"
+            },
+            "type": "array"
+          },
+          "highest_funding": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.FundingExtreme"
+              }
+            ],
+            "nullable": true
+          },
+          "liquidated_24h_long_usd": {
+            "type": "integer"
+          },
+          "liquidated_24h_short_usd": {
+            "type": "integer"
+          },
+          "lowest_funding": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.FundingExtreme"
+              }
+            ],
+            "nullable": true
+          },
+          "markets": {
+            "type": "integer"
+          },
+          "open_interest_usd": {
+            "type": "integer"
+          },
+          "side": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.SideShare"
+          },
+          "traders_24h": {
+            "type": "integer"
+          },
+          "venues": {
+            "type": "integer"
+          },
+          "volume_24h": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.Money": {
+        "properties": {
+          "sol": {
+            "type": "integer"
+          },
+          "usd": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.Order": {
+        "properties": {
+          "entire_position": {
+            "type": "boolean"
+          },
+          "filled_size": {
+            "description": "How much of an order book's order traded. Null on the other venues.",
+            "type": "number",
+            "nullable": true
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "description": "`market`, `limit`, `post_only`, `immediate_or_cancel`, `stop_loss` or\n`take_profit`.",
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "label_type": {
+            "type": "string"
+          },
+          "limit_price": {
+            "type": "number",
+            "nullable": true
+          },
+          "market": {
+            "type": "string"
+          },
+          "placed_at": {
+            "type": "string"
+          },
+          "reason": {
+            "description": "The venue's own word for the last change. Empty when it gives none.",
+            "type": "string"
+          },
+          "reduce_only": {
+            "type": "boolean"
+          },
+          "side": {
+            "description": "`buy` or `sell`. Empty when the venue does not say.",
+            "type": "string"
+          },
+          "signature": {
+            "type": "string"
+          },
+          "size": {
+            "type": "number",
+            "nullable": true
+          },
+          "size_percent": {
+            "description": "The share of the position it closes, for an order sized that way.",
+            "type": "integer",
+            "nullable": true
+          },
+          "state": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.OrderState"
+          },
+          "trigger_price": {
+            "type": "number",
+            "nullable": true
+          },
+          "updated_at": {
+            "description": "When it last changed or traded.",
+            "type": "string"
+          },
+          "value_usd": {
+            "description": "The size at the order's own price. Null when it has none.",
+            "type": "integer",
+            "nullable": true
+          },
+          "venue": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Venue"
+          },
+          "wallet_address": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.OrderPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Order"
+            },
+            "type": "array"
+          },
+          "next_before": {
+            "description": "The `before` of the next page. Null on the last one.",
+            "type": "integer",
+            "nullable": true
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.OrderState": {
+        "enum": [
+          "open",
+          "partly_filled",
+          "filled",
+          "cancelled",
+          "expired",
+          "rejected",
+          "removed"
+        ],
+        "type": "string",
+        "x-enum-varnames": [
+          "OrderOpen",
+          "OrderPartlyFilled",
+          "OrderFilled",
+          "OrderCancelled",
+          "OrderExpired",
+          "OrderRejected",
+          "OrderRemoved"
+        ]
+      },
+      "pulsight_internal_core_domain_perps.Overview": {
+        "properties": {
+          "fees_usd": {
+            "type": "integer"
+          },
+          "from": {
+            "description": "The start of the first point, in Unix seconds. `to` is the end of the last one.",
+            "type": "integer"
+          },
+          "liquidated_long_usd": {
+            "type": "integer"
+          },
+          "liquidated_short_usd": {
+            "type": "integer"
+          },
+          "markets": {
+            "description": "How many markets are listed. One listed on several venues counts once.",
+            "type": "integer"
+          },
+          "open_interest_usd": {
+            "description": "What was open at the end of the period.",
+            "type": "integer"
+          },
+          "period": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Period"
+          },
+          "previous": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.OverviewFigures"
+              }
+            ],
+            "description": "The same length of time just before. Null for all time, and while the data does\nnot reach back that far.",
+            "nullable": true
+          },
+          "side": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.SideShare"
+              }
+            ],
+            "description": "Which side the traders are on now."
+          },
+          "step_seconds": {
+            "description": "The length of a point.",
+            "type": "integer"
+          },
+          "to": {
+            "type": "integer"
+          },
+          "traders": {
+            "description": "Wallets with a trade over the period.",
+            "type": "integer"
+          },
+          "venues": {
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.VenueOverview"
+            },
+            "type": "array"
+          },
+          "volume": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.OverviewFigures": {
+        "properties": {
+          "fees_usd": {
+            "type": "integer"
+          },
+          "liquidated_long_usd": {
+            "type": "integer"
+          },
+          "liquidated_short_usd": {
+            "type": "integer"
+          },
+          "open_interest_usd": {
+            "description": "What was open at the end of the period.",
+            "type": "integer"
+          },
+          "traders": {
+            "description": "Wallets with a trade over the period.",
+            "type": "integer"
+          },
+          "volume": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.OverviewPoint": {
+        "properties": {
+          "liquidated_long_usd": {
+            "type": "integer"
+          },
+          "liquidated_short_usd": {
+            "type": "integer"
+          },
+          "open_interest_usd": {
+            "description": "What is open at the end of the step. Null before the first one on record.",
+            "type": "integer",
+            "nullable": true
+          },
+          "time": {
+            "description": "When the step starts, in Unix seconds.",
+            "type": "integer"
+          },
+          "volume_usd": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.Period": {
+        "enum": [
+          "1d",
+          "7d",
+          "30d",
+          "all"
+        ],
+        "type": "string",
+        "x-enum-varnames": [
+          "Period1d",
+          "Period7d",
+          "Period30d",
+          "PeriodAll"
+        ]
+      },
+      "pulsight_internal_core_domain_perps.PnlDay": {
+        "properties": {
+          "closed": {
+            "type": "integer"
+          },
+          "day": {
+            "type": "string"
+          },
+          "net": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+          },
+          "volume": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+          },
+          "won": {
+            "type": "integer"
+          },
+          "won_sol": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.PnlPoint": {
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "net": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.PnlSeries": {
+        "properties": {
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.PnlDay"
+            },
+            "type": "array"
+          },
+          "period": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Period"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.PnlPoint"
+            },
+            "type": "array"
+          },
+          "step": {
+            "description": "`hour` or `day`.",
+            "type": "string"
+          },
+          "venue": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Venue"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.Position": {
+        "properties": {
+          "cost_usd": {
+            "type": "integer"
+          },
+          "entry_price": {
+            "type": "number",
+            "nullable": true
+          },
+          "fees_usd": {
+            "type": "integer"
+          },
+          "funding_usd": {
+            "type": "integer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "label_type": {
+            "type": "string"
+          },
+          "leverage": {
+            "description": "The account's leverage when `shared_margin` is true.",
+            "type": "number",
+            "nullable": true
+          },
+          "liquidation_distance": {
+            "description": "How far the mark price is from `liquidation_price`, as a share of the mark price.",
+            "type": "number",
+            "nullable": true
+          },
+          "liquidation_price": {
+            "description": "The mark price that would close the position by force, every other market held\nstill. Null when it is not known, or when this market alone cannot close it.",
+            "type": "number",
+            "nullable": true
+          },
+          "margin_usd": {
+            "description": "What backs the position, or the whole account when `shared_margin` is true.",
+            "type": "integer",
+            "nullable": true
+          },
+          "mark_price": {
+            "type": "number",
+            "nullable": true
+          },
+          "market": {
+            "type": "string"
+          },
+          "opened_at": {
+            "description": "Null for a position opened before the first trade on record.",
+            "type": "string",
+            "nullable": true
+          },
+          "realized_usd": {
+            "type": "integer"
+          },
+          "shared_margin": {
+            "type": "boolean"
+          },
+          "side": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Side"
+          },
+          "size": {
+            "description": "In units of the market's asset.",
+            "type": "number"
+          },
+          "stop_price": {
+            "description": "The nearest stop loss waiting. Only a trader's own list states it, and\n`take_profit_price` with it.",
+            "type": "number",
+            "nullable": true
+          },
+          "take_profit_price": {
+            "type": "number",
+            "nullable": true
+          },
+          "unrealized_usd": {
+            "type": "integer",
+            "nullable": true
+          },
+          "updated_at": {
+            "type": "string"
+          },
+          "value_usd": {
+            "description": "The size at the mark price, or at its cost when no mark price is known.",
+            "type": "integer"
+          },
+          "venue": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Venue"
+          },
+          "wallet_address": {
+            "description": "Empty while the owner of the account is not known.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.PositionPage": {
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Position"
+            },
+            "type": "array"
+          },
+          "market": {
+            "type": "string"
+          },
+          "side": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.SideShare"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "venue": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Venue"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.Positioning": {
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "everyone": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.SideShare"
+          },
+          "holding": {
+            "type": "integer"
+          },
+          "markets": {
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.MarketPositioning"
+            },
+            "type": "array"
+          },
+          "period": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Period"
+          },
+          "top": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.SideShare"
+          },
+          "traders": {
+            "description": "How many traders were read. `holding` counts those with an open position.",
+            "type": "integer"
+          },
+          "venue": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Venue"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.PriceKind": {
+        "enum": [
+          "mark",
+          "trade",
+          "index"
+        ],
+        "type": "string",
+        "x-enum-varnames": [
+          "PriceMark",
+          "PriceTrade",
+          "PriceIndex"
+        ]
+      },
+      "pulsight_internal_core_domain_perps.Quotes": {
+        "properties": {
+          "best_price_share": {
+            "description": "The share of the quoted sides that were the book's best price.",
+            "type": "number"
+          },
+          "depth_usd": {
+            "type": "integer"
+          },
+          "minutes": {
+            "description": "Minutes with a quote in the book, counted once per market.",
+            "type": "integer"
+          },
+          "spread_bps": {
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.Rates": {
+        "properties": {
+          "borrow_long": {
+            "description": "What the longs pay the pool. `borrow_short` is what the shorts pay it.",
+            "type": "number",
+            "nullable": true
+          },
+          "borrow_short": {
+            "type": "number",
+            "nullable": true
+          },
+          "funding": {
+            "description": "What passes between longs and shorts. Positive when the longs pay the shorts.",
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.ReturnCounts": {
+        "properties": {
+          "gain_0_to_25": {
+            "type": "integer"
+          },
+          "gain_25_to_100": {
+            "type": "integer"
+          },
+          "gain_over_100": {
+            "description": "Positions that made more than their margin.",
+            "type": "integer"
+          },
+          "loss_0_to_25": {
+            "description": "Positions that lost up to a quarter of their margin, or ended level.",
+            "type": "integer"
+          },
+          "loss_over_25": {
+            "type": "integer"
+          },
+          "period": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Period"
+          },
+          "venue": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Venue"
+              }
+            ],
+            "description": "Empty for all venues together."
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.Scope": {
+        "enum": [
+          "known",
+          "all",
+          ""
+        ],
+        "type": "string",
+        "x-enum-varnames": [
+          "ScopeKnown",
+          "ScopeAll",
+          "ScopeAuto"
+        ]
+      },
+      "pulsight_internal_core_domain_perps.Side": {
+        "enum": [
+          "long",
+          "short",
+          ""
+        ],
+        "type": "string",
+        "x-enum-varnames": [
+          "Long",
+          "Short",
+          "BothSide"
+        ]
+      },
+      "pulsight_internal_core_domain_perps.SideShare": {
+        "properties": {
+          "long_share": {
+            "description": "The long side's share of both. Null when nothing is held.",
+            "type": "number",
+            "nullable": true
+          },
+          "long_usd": {
+            "type": "integer"
+          },
+          "short_usd": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.Tag": {
+        "enum": [
+          "high-leverage",
+          "low-leverage",
+          "perp-scalper",
+          "perp-swing",
+          "long-biased",
+          "short-biased",
+          "market-maker",
+          "liquidated",
+          "funding-earner",
+          "hedged",
+          "perp-whale"
+        ],
+        "type": "string",
+        "x-enum-varnames": [
+          "TagHighLeverage",
+          "TagLowLeverage",
+          "TagScalper",
+          "TagSwing",
+          "TagLongBiased",
+          "TagShortBiased",
+          "TagMarketMaker",
+          "TagLiquidated",
+          "TagFundingEarner",
+          "TagHedged",
+          "TagWhale"
+        ]
+      },
+      "pulsight_internal_core_domain_perps.Trade": {
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Action"
+          },
+          "at": {
+            "type": "string"
+          },
+          "cause": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Cause"
+          },
+          "fees": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+          },
+          "filled_as": {
+            "description": "The trader's part in the trade: `taker`, `maker`, `quoter` (a market maker's\nquote) or `matched` (the venue moved the position itself).",
+            "enum": [
+              "taker",
+              "maker",
+              "quoter",
+              "matched"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "label_type": {
+            "type": "string"
+          },
+          "leverage": {
+            "description": "What the position uses after the trade or, once closed, what it used until then.",
+            "type": "number",
+            "nullable": true
+          },
+          "margin_usd": {
+            "type": "integer",
+            "nullable": true
+          },
+          "market": {
+            "type": "string"
+          },
+          "price": {
+            "type": "number",
+            "nullable": true
+          },
+          "realized": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+              }
+            ],
+            "description": "The result before fees and funding. Null when nothing was closed, or when the cost\nof what was closed is not known.",
+            "nullable": true
+          },
+          "return": {
+            "description": "What was realized, less the fees, over the margin behind the part closed. Null\nwhen its cost or its leverage is not known.",
+            "type": "number",
+            "nullable": true
+          },
+          "side": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Side"
+              }
+            ],
+            "description": "The side of the position the trade moved."
+          },
+          "signature": {
+            "description": "Empty when the transaction is not on record.",
+            "type": "string"
+          },
+          "size": {
+            "type": "number"
+          },
+          "value": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+              }
+            ],
+            "description": "The size at the price traded."
+          },
+          "venue": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Venue"
+          },
+          "wallet_address": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.TradePage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Trade"
+            },
+            "type": "array"
+          },
+          "next_before": {
+            "description": "The `before` of the next page. Null on the last one.",
+            "type": "integer",
+            "nullable": true
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.TraderMarkets": {
+        "properties": {
+          "best": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Extreme"
+              }
+            ],
+            "description": "The position closed over the period with the highest net result in dollars, and in\n`worst` the lowest. Null when none was closed.",
+            "nullable": true
+          },
+          "best_sol": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Extreme"
+              }
+            ],
+            "description": "The same two, counted in SOL.",
+            "nullable": true
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.MarketResult"
+            },
+            "type": "array"
+          },
+          "period": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Period"
+          },
+          "venue": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Venue"
+          },
+          "worst": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Extreme"
+              }
+            ],
+            "nullable": true
+          },
+          "worst_sol": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Extreme"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.TraderPage": {
+        "properties": {
+          "computed_at": {
+            "type": "string",
+            "nullable": true
+          },
+          "figures": {
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Figures"
+            },
+            "type": "array"
+          },
+          "held": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Held"
+          },
+          "held_tags": {
+            "description": "The tags of the positions open now. Those of each period are in `figures`.",
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Tag"
+            },
+            "type": "array"
+          },
+          "label": {
+            "type": "string"
+          },
+          "label_type": {
+            "type": "string"
+          },
+          "returns": {
+            "description": "One entry for each period and venue with a closed position.",
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.ReturnCounts"
+            },
+            "type": "array"
+          },
+          "traded": {
+            "description": "False for a wallet with no perpetual trade on record.",
+            "type": "boolean"
+          },
+          "wallet_address": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.TraderPositions": {
+        "properties": {
+          "at": {
+            "description": "When the positions were read.",
+            "type": "string"
+          },
+          "held": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Held"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Position"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.Unit": {
+        "enum": [
+          "usd",
+          "sol"
+        ],
+        "type": "string",
+        "x-enum-varnames": [
+          "UnitUsd",
+          "UnitSol"
+        ]
+      },
+      "pulsight_internal_core_domain_perps.Venue": {
+        "enum": [
+          "phoenix",
+          "jupiter",
+          "gmtrade",
+          ""
+        ],
+        "type": "string",
+        "x-enum-varnames": [
+          "VenuePhoenix",
+          "VenueJupiter",
+          "VenueGMTrade",
+          "EveryVenue"
+        ]
+      },
+      "pulsight_internal_core_domain_perps.VenueOverview": {
+        "properties": {
+          "fees_usd": {
+            "type": "integer"
+          },
+          "liquidated_long_usd": {
+            "type": "integer"
+          },
+          "liquidated_short_usd": {
+            "type": "integer"
+          },
+          "markets": {
+            "description": "How many markets the venue lists.",
+            "type": "integer"
+          },
+          "open_interest_usd": {
+            "description": "What was open at the end of the period.",
+            "type": "integer"
+          },
+          "points": {
+            "description": "One entry per step, oldest first.",
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.OverviewPoint"
+            },
+            "type": "array"
+          },
+          "previous": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.OverviewFigures"
+              }
+            ],
+            "nullable": true
+          },
+          "side": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.SideShare"
+              }
+            ],
+            "description": "Which side its traders are on now."
+          },
+          "traders": {
+            "description": "Wallets with a trade over the period.",
+            "type": "integer"
+          },
+          "venue": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Venue"
+          },
+          "volume": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.VenueState": {
+        "properties": {
+          "has_book": {
+            "type": "boolean"
+          },
+          "index_price": {
+            "type": "number",
+            "nullable": true
+          },
+          "mark_price": {
+            "type": "number",
+            "nullable": true
+          },
+          "marked_at": {
+            "type": "string",
+            "nullable": true
+          },
+          "max_leverage": {
+            "type": "number",
+            "nullable": true
+          },
+          "open_interest_usd": {
+            "description": "Null when the venue does not state it. An order book counts one side, which the\nother equals; a pool adds both.",
+            "type": "integer",
+            "nullable": true
+          },
+          "rates": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Rates"
+              }
+            ],
+            "description": "The rates of the last hour."
+          },
+          "side": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.SideShare"
+              }
+            ],
+            "description": "What traders hold on each side. On an order book, market makers are left out."
+          },
+          "venue": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Venue"
+          },
+          "volume_24h": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.VenueVolume": {
+        "properties": {
+          "venue": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Venue"
+          },
+          "volume_24h": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.Window": {
+        "enum": [
+          "5m",
+          "1h",
+          "4h",
+          "24h"
+        ],
+        "type": "string",
+        "x-enum-varnames": [
+          "Window5m",
+          "Window1h",
+          "Window4h",
+          "Window24h"
+        ]
+      },
       "pulsight_internal_core_domain_strategy.ComparisonOp": {
         "enum": [
           "gt",
@@ -15527,6 +21104,10 @@
     {
       "name": "OHLCV",
       "x-displayName": "OHLCV"
+    },
+    {
+      "name": "Perps",
+      "x-displayName": "Perps"
     },
     {
       "name": "Programs",
