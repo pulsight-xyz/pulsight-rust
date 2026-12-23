@@ -3935,7 +3935,7 @@
     },
     "/api/perps/markets/{symbol}/candles": {
       "get": {
-        "description": "Candles of a market, oldest first. The price is one venue's, named in `price_venue`: pass it back to keep a chart on that venue. The other figures add up every venue asked for. An interval in which nothing happened has no candle. To page back, pass the oldest `time` as `to` until `at_start` is true.",
+        "description": "Candles of a market, oldest first. The price is one venue's, named in `price_venue`: pass it back to keep a chart on that venue. The other figures add up every venue asked for. A `mark` or `index` candle opens at the last price before it, a `trade` candle at its first trade. An interval in which nothing happened has no candle. To page back, pass the oldest `time` as `to` until `at_start` is true.",
         "parameters": [
           {
             "description": "Symbol of the market (SOL)",
@@ -3953,12 +3953,19 @@
             "schema": {
               "type": "string",
               "enum": [
+                "1s",
+                "5s",
+                "15s",
+                "30s",
                 "1m",
                 "5m",
                 "15m",
                 "30m",
                 "1h",
+                "2h",
                 "4h",
+                "6h",
+                "12h",
                 "1d"
               ],
               "default": "15m"
@@ -4021,7 +4028,7 @@
             }
           },
           {
-            "description": "Most candles returned, at most 1500: the run goes back that many intervals; 500 when `from` is absent too, 1500 otherwise",
+            "description": "Most candles returned, at most 1500; 500 when `from` is absent too, 1500 otherwise. They are the newest ones, however far back they go",
             "in": "query",
             "name": "limit",
             "schema": {
@@ -4339,6 +4346,14 @@
             }
           },
           {
+            "description": "Only these wallets, repeated or comma-separated",
+            "in": "query",
+            "name": "trader",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "description": "Smallest liquidation, in dollars; the list then goes back 30 days",
             "in": "query",
             "name": "min_usd",
@@ -4451,7 +4466,7 @@
     },
     "/api/perps/markets/{symbol}/orders": {
       "get": {
-        "description": "The orders placed on a market over the last 90 days, the last placed first, each with what became of it. Orders that never wait (market, immediate or cancel), market makers, and accounts with more than 1,000 orders or trades a day are left out. Page by passing `next_before` as `before` until it is null.",
+        "description": "The orders placed on a market over the last 90 days, the last placed first, each with what became of it. Orders that never wait (market, immediate or cancel), market makers, and accounts with more than 1,000 orders or trades a day are left out, unless `trader` or `tracked_only` names their wallets: the list is then every order of these wallets. Page by passing `next_before` as `before` until it is null.",
         "parameters": [
           {
             "description": "Symbol of the market (SOL)",
@@ -4488,6 +4503,35 @@
             }
           },
           {
+            "description": "Only these wallets, repeated or comma-separated",
+            "in": "query",
+            "name": "trader",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "known keeps the wallets that carry a public label",
+            "in": "query",
+            "name": "scope",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "known",
+                "all"
+              ],
+              "default": "all"
+            }
+          },
+          {
+            "description": "Only the caller's tracked wallets (authenticated only)",
+            "in": "query",
+            "name": "tracked_only",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "description": "Only orders placed before this time, Unix milliseconds",
             "in": "query",
             "name": "before",
@@ -4518,6 +4562,16 @@
           },
           "400": {
             "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/json": {
                 "schema": {
@@ -4561,7 +4615,7 @@
     },
     "/api/perps/markets/{symbol}/positions": {
       "get": {
-        "description": "The positions open now on a market, valued at its last mark, with how they split between longs and shorts. Market makers are left out.",
+        "description": "The positions open now on a market, valued at its last mark, with how they split between longs and shorts. Market makers are left out, unless `trader` or `tracked_only` names their wallets.",
         "parameters": [
           {
             "description": "Symbol of the market (SOL)",
@@ -4598,6 +4652,35 @@
             }
           },
           {
+            "description": "Only these wallets, repeated or comma-separated",
+            "in": "query",
+            "name": "trader",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "known keeps the wallets that carry a public label",
+            "in": "query",
+            "name": "scope",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "known",
+                "all"
+              ],
+              "default": "all"
+            }
+          },
+          {
+            "description": "Only the caller's tracked wallets (authenticated only)",
+            "in": "query",
+            "name": "tracked_only",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "description": "Figure the positions are ordered on",
             "in": "query",
             "name": "sort",
@@ -4613,7 +4696,7 @@
             }
           },
           {
-            "description": "Order; the nearest liquidation comes first when it is absent, the largest figure otherwise",
+            "description": "Order. When absent, the lowest first for `nearest_liquidation`, the highest first for the rest.",
             "in": "query",
             "name": "order",
             "schema": {
@@ -4656,6 +4739,16 @@
           },
           "400": {
             "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/json": {
                 "schema": {
@@ -4816,7 +4909,7 @@
     },
     "/api/perps/markets/{symbol}/trades": {
       "get": {
-        "description": "The trades of a market over the last 90 days, newest first. A row is all a transaction did to its trader's position; the makers on the other side are not listed. Page by passing `next_before` as `before` until it is null.",
+        "description": "The trades of a market over the last 90 days, newest first. A row is all a transaction did to its trader's position. The makers on the other side are listed only when `trader` or `tracked_only` names them: the list is then all these wallets did. Page by passing `next_before` as `before` until it is null.",
         "parameters": [
           {
             "description": "Symbol of the market (SOL)",
@@ -4850,6 +4943,14 @@
                 "long",
                 "short"
               ]
+            }
+          },
+          {
+            "description": "Only these wallets, repeated or comma-separated",
+            "in": "query",
+            "name": "trader",
+            "schema": {
+              "type": "string"
             }
           },
           {
@@ -5109,7 +5210,7 @@
         "description": "Perps traders ranked on one figure of a period, with what each holds now. Net PnL is realized PnL plus funding minus fees. A rank on win rate, return, profit factor, hold or leverage needs `min_closed` closed positions. Money is a `{sol, usd}` pair in lamports and micro-dollars, or micro-dollars alone when its name ends in `_usd`.",
         "parameters": [
           {
-            "description": "Period",
+            "description": "Period the traders are ranked and filtered over",
             "in": "query",
             "name": "period",
             "schema": {
@@ -5121,6 +5222,24 @@
                 "all"
               ],
               "default": "7d"
+            }
+          },
+          {
+            "description": "Other periods to state each trader's figures over, in the `extra_periods` of its row (repeatable or comma-separated)",
+            "in": "query",
+            "name": "extra_periods",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "1d",
+                  "7d",
+                  "30d",
+                  "all"
+                ],
+                "type": "string"
+              }
             }
           },
           {
@@ -5222,15 +5341,27 @@
               "type": "string",
               "enum": [
                 "net_pnl",
+                "realized",
+                "long_net",
+                "short_net",
                 "return",
                 "win_rate",
                 "profit_factor",
+                "best",
+                "worst",
                 "volume",
+                "fees",
                 "funding",
+                "maker_share",
+                "long_share",
                 "closed",
+                "fills",
                 "active_days",
+                "markets",
                 "median_hold",
                 "median_leverage",
+                "peak_leverage",
+                "largest_position",
                 "drawdown",
                 "liquidations",
                 "last_active",
@@ -5242,7 +5373,7 @@
             }
           },
           {
-            "description": "Order; the nearest liquidation comes first when it is absent, the largest figure otherwise",
+            "description": "Order. When absent, the lowest first for `worst` and `nearest_liquidation`, the highest first for the rest.",
             "in": "query",
             "name": "order",
             "schema": {
@@ -8215,7 +8346,22 @@
     },
     "/api/trader-filters/": {
       "get": {
-        "description": "Returns your trader filter presets.",
+        "description": "Returns your trader filter presets for one of the two traders boards.",
+        "parameters": [
+          {
+            "description": "The traders board the presets are for: spot trades or perpetuals",
+            "in": "query",
+            "name": "scope",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "spot",
+                "perps"
+              ],
+              "default": "spot"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK",
@@ -8226,6 +8372,16 @@
                     "$ref": "#/components/schemas/pulsight_internal_core_domain_trader.Filter"
                   },
                   "type": "array"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
                 }
               }
             }
@@ -8263,7 +8419,7 @@
         "operationId": "getTraderFilters"
       },
       "post": {
-        "description": "Creates a trader filter preset.",
+        "description": "Creates a trader filter preset for one of the two traders boards. Each has its own default preset and its own limit, set by your plan.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -14846,6 +15002,13 @@
           "closed": {
             "type": "integer"
           },
+          "daily_net": {
+            "description": "The net PnL of each of the last seven UTC days, today last.",
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+            },
+            "type": "array"
+          },
           "drawdown": {
             "allOf": [
               {
@@ -14860,6 +15023,13 @@
           },
           "expiries": {
             "type": "integer"
+          },
+          "extra_periods": {
+            "description": "The same figures over the other periods asked for, the shortest first. A period\nwithout a trade is left out.",
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Figures"
+            },
+            "type": "array"
           },
           "fees": {
             "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
@@ -14956,7 +15126,7 @@
             "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Period"
           },
           "positions": {
-            "description": "The largest positions open now, up to four.",
+            "description": "Up to four positions open now, the largest first. Those on the market and the side asked\nfor come before the others.",
             "items": {
               "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.HeldPosition"
             },
@@ -17894,6 +18064,17 @@
           "name": {
             "type": "string"
           },
+          "scope": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_trader.Scope"
+              }
+            ],
+            "enum": [
+              "spot",
+              "perps"
+            ]
+          },
           "updated_at": {
             "type": "string"
           },
@@ -17916,6 +18097,17 @@
           }
         },
         "type": "object"
+      },
+      "pulsight_internal_core_domain_trader.Scope": {
+        "enum": [
+          "spot",
+          "perps"
+        ],
+        "type": "string",
+        "x-enum-varnames": [
+          "ScopeSpot",
+          "ScopePerps"
+        ]
       },
       "pulsight_internal_core_domain_trader.Similarity": {
         "properties": {
@@ -18845,6 +19037,14 @@
             "type": "boolean"
           },
           "name": {
+            "type": "string"
+          },
+          "scope": {
+            "description": "The traders board the preset is for: `spot`, when absent, or `perps`.",
+            "enum": [
+              "spot",
+              "perps"
+            ],
             "type": "string"
           }
         },
