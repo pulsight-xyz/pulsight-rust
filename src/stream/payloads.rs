@@ -184,6 +184,12 @@ pub struct Arb {
     pub priced: bool,
     /// The pools the arbitrage crossed.
     pub pools: i64,
+    /// The program the transaction is booked to, `None` when it has none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub program: Option<String>,
+    /// The compute units the whole transaction consumed, `None` when the frame does not say.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub compute_units: Option<u32>,
 }
 
 /// One trader's net change in one token in one transaction (kind `trade`).

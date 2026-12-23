@@ -3439,7 +3439,7 @@
     },
     "/api/ohlcv": {
       "get": {
-        "description": "Returns OHLCV buckets for a mint at the given timeframe within `[from, to)`. Both time params are optional; omitting them returns the last ~500 candles. Candles go back 90 days.",
+        "description": "Returns OHLCV buckets for a mint at the given timeframe within `[from, to)`. Both time params are optional; omitting them returns the last ~500 candles. Candles go back 90 days. A trade in a pool whose liquidity is gone (under 0.01 SOL left) is in no candle: nobody could trade at its price.",
         "parameters": [
           {
             "description": "Mint pubkey",
@@ -9645,7 +9645,7 @@
             "type": "number"
           },
           "top_dex": {
-            "description": "TopDex is the venue slug the token actually trades on: on the listing\nthe mint's dominant pool's venue, on the detail page its graduation\ntarget or else its launchpad. Same vocabulary as `?dex=`; look up the\ndisplay label via DEX_LABEL. nil when unknown.",
+            "description": "TopDex is the slug of the DEX the token mostly trades on: that of its\nbusiest pool by volume, or, once the token has graduated, that of the pool\nit graduated to for as long as its closed launch curve is the busiest.\nSame vocabulary as `?dex=`. Absent when unknown.",
             "type": "string"
           },
           "total_fees_sol": {
@@ -10013,7 +10013,7 @@
             "type": "integer"
           },
           "price_change_pct": {
-            "description": "(close - open) / open × 100 over the window.",
+            "description": "(close - open) / open × 100 over the window, from trades in pools that\nstill have liquidity. null without both prices, for a token whose\nliquidity is gone, and on the token listing for any token without a price.",
             "type": "number"
           },
           "sell_swap_count": {
@@ -13733,6 +13733,10 @@
           "progress_pct": {
             "type": "integer"
           },
+          "restarts": {
+            "description": "Restarts is how many times the run started over from the beginning by\nitself, at no extra credits, after an interruption on our side. Absent when\nit never did.",
+            "type": "integer"
+          },
           "scope": {
             "$ref": "#/components/schemas/pulsight_internal_core_usecases_backtest.TokenScope"
           },
@@ -13783,7 +13787,7 @@
                 "$ref": "#/components/schemas/pulsight_internal_core_domain_strategy.VenueID"
               }
             ],
-            "description": "Venue / PerPool / LatencySlots echo the submitted run parameters. They\nare persisted because the NATS worker path REBUILDS the BacktestRequest\nfrom this record — an unpersisted request field silently reverts to its\nzero value on that path (which is exactly what happened to Venue and\nPerPool before they were added here). Also what the frontend's Re-run\nprefill reads."
+            "description": "Venue / PerPool / LatencySlots echo the submitted run parameters."
           }
         },
         "type": "object"

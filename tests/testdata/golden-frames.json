@@ -263,7 +263,7 @@
     },
     {
       "name": "event.trade.arb",
-      "frame": "{\"type\":\"event\",\"room\":\"arbs\",\"kind\":\"trade\",\"data\":{\"arb\":{\"funding\":{\"sol\":10000,\"usd\":null},\"gross\":{\"sol\":180000,\"usd\":null},\"kind\":\"cycle\",\"notional\":{\"sol\":34285714,\"usd\":null},\"pools\":2,\"priced\":true,\"take_home\":{\"sol\":170000,\"usd\":null}},\"attribution\":\"signer\",\"carry_from_mint\":null,\"carry_from_mint_id\":0,\"cashback_accrued\":{\"sol\":0,\"usd\":null},\"costs\":{\"base_fee\":{\"sol\":5000,\"usd\":1000},\"cashback_on_top\":{\"sol\":0,\"usd\":0},\"dex_fee\":{\"sol\":2500000,\"usd\":500000},\"payer\":\"GgBaCs3NCBuZN12kCJgAW63ydqohFkHEdfdEXBPzLHq\",\"platform\":\"axiom\",\"platform_fee\":{\"sol\":1000000,\"usd\":200000},\"priority_fee\":{\"sol\":20000,\"usd\":4000},\"rent_paid\":{\"sol\":2039280,\"usd\":407856},\"rent_refunded\":{\"sol\":0,\"usd\":0},\"tip\":{\"sol\":100000,\"usd\":20000},\"tip_service\":\"jito\",\"topup\":{\"sol\":0,\"usd\":0}},\"counter_amount\":34285714,\"counter_mint\":\"YMN9Qj5jPNp7j14VPcML1B6xGgcPWVZUGLFU3Mnyfaf\",\"counter_mint_id\":12,\"decimals\":6,\"fees\":{\"sol\":25000,\"usd\":null},\"flags\":4,\"is_arb\":true,\"key\":\"380000000:42|GgBaCs3NCBuZN12kCJgAW63ydqohFkHEdfdEXBPzLHq|US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"kind\":\"arb\",\"mint\":\"US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"mint_id\":11,\"price_age_ms\":400,\"price_source\":\"pool\",\"primary_pool\":\"gBxS1f6uyyGPuW5MzGBukidSb71jdsCb5fZaoSzULE5\",\"primary_pool_id\":22,\"qty\":-1200000000,\"realized\":null,\"route\":[{\"mint_in_id\":11,\"mint_out_id\":12,\"pool_id\":22},{\"mint_in_id\":12,\"mint_out_id\":11,\"pool_id\":21}],\"signature\":\"4VZdodJgBy6dxMgm45zusmRzrPvKtiumu5YrK9RLPJADpzeJzgebxHsoQD4B58FCFS6aGUufKZka56xFiBGpB94\",\"slot\":380000000,\"sol_post_lamports\":91000000,\"sol_usd\":200.0,\"trader\":\"GgBaCs3NCBuZN12kCJgAW63ydqohFkHEdfdEXBPzLHq\",\"ts_ms\":1765000000000,\"tx_index\":42,\"v_source\":\"instant\",\"value\":{\"sol\":34285714,\"usd\":null},\"wsol_post_lamports\":3000000}}"
+      "frame": "{\"type\":\"event\",\"room\":\"arbs\",\"kind\":\"trade\",\"data\":{\"arb\":{\"compute_units\":318402,\"funding\":{\"sol\":10000,\"usd\":null},\"gross\":{\"sol\":180000,\"usd\":null},\"kind\":\"cycle\",\"notional\":{\"sol\":34285714,\"usd\":null},\"pools\":2,\"priced\":true,\"program\":\"2Z8oHviEbrqDD5kg2sW8h8kYceqdVTnrrPL6Lk2nBfRG\",\"take_home\":{\"sol\":170000,\"usd\":null}},\"attribution\":\"signer\",\"carry_from_mint\":null,\"carry_from_mint_id\":0,\"cashback_accrued\":{\"sol\":0,\"usd\":null},\"costs\":{\"base_fee\":{\"sol\":5000,\"usd\":1000},\"cashback_on_top\":{\"sol\":0,\"usd\":0},\"dex_fee\":{\"sol\":2500000,\"usd\":500000},\"payer\":\"GgBaCs3NCBuZN12kCJgAW63ydqohFkHEdfdEXBPzLHq\",\"platform\":\"axiom\",\"platform_fee\":{\"sol\":1000000,\"usd\":200000},\"priority_fee\":{\"sol\":20000,\"usd\":4000},\"rent_paid\":{\"sol\":2039280,\"usd\":407856},\"rent_refunded\":{\"sol\":0,\"usd\":0},\"tip\":{\"sol\":100000,\"usd\":20000},\"tip_service\":\"jito\",\"topup\":{\"sol\":0,\"usd\":0}},\"counter_amount\":34285714,\"counter_mint\":\"YMN9Qj5jPNp7j14VPcML1B6xGgcPWVZUGLFU3Mnyfaf\",\"counter_mint_id\":12,\"decimals\":6,\"fees\":{\"sol\":25000,\"usd\":null},\"flags\":4,\"is_arb\":true,\"key\":\"380000000:42|GgBaCs3NCBuZN12kCJgAW63ydqohFkHEdfdEXBPzLHq|US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"kind\":\"arb\",\"mint\":\"US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx\",\"mint_id\":11,\"price_age_ms\":400,\"price_source\":\"pool\",\"primary_pool\":\"gBxS1f6uyyGPuW5MzGBukidSb71jdsCb5fZaoSzULE5\",\"primary_pool_id\":22,\"qty\":-1200000000,\"realized\":null,\"route\":[{\"mint_in_id\":11,\"mint_out_id\":12,\"pool_id\":22},{\"mint_in_id\":12,\"mint_out_id\":11,\"pool_id\":21}],\"signature\":\"4VZdodJgBy6dxMgm45zusmRzrPvKtiumu5YrK9RLPJADpzeJzgebxHsoQD4B58FCFS6aGUufKZka56xFiBGpB94\",\"slot\":380000000,\"sol_post_lamports\":91000000,\"sol_usd\":200.0,\"trader\":\"GgBaCs3NCBuZN12kCJgAW63ydqohFkHEdfdEXBPzLHq\",\"ts_ms\":1765000000000,\"tx_index\":42,\"v_source\":\"instant\",\"value\":{\"sol\":34285714,\"usd\":null},\"wsol_post_lamports\":3000000}}"
     },
     {
       "name": "event.trade.timed",
@@ -339,7 +339,7 @@
     },
     {
       "name": "usage",
-      "frame": "{\"type\":\"usage\",\"mode\":\"shadow\",\"from_ms\":1765000300000,\"to_ms\":1765000360000,\"bytes\":{\"bulk\":13224,\"conflated\":0,\"discovery\":2876},\"credits\":300,\"credits_remaining\":5000000,\"month_bytes\":null}"
+      "frame": "{\"type\":\"usage\",\"mode\":\"shadow\",\"from_ms\":1765000300000,\"to_ms\":1765000360000,\"bytes\":{\"bulk\":13464,\"conflated\":0,\"discovery\":2876},\"credits\":301,\"credits_remaining\":5000000,\"month_bytes\":null}"
     },
     {
       "name": "usage.enforce",
@@ -391,7 +391,7 @@
     },
     {
       "close": 1012,
-      "meaning": "A proxy in front of the server is restarting.",
+      "meaning": "The service is restarting.",
       "action": "wait"
     },
     {
@@ -401,7 +401,7 @@
     },
     {
       "close": 1014,
-      "meaning": "A proxy in front of the server answered for a gateway that is down.",
+      "meaning": "The service is briefly unavailable.",
       "action": "wait"
     },
     {
@@ -472,7 +472,7 @@
       "codes": [
         "SLOW_CONSUMER"
       ],
-      "meaning": "The client read too slowly: its queue passed `welcome.limits.queue_messages` or `welcome.limits.queue_bytes`, a write to it passed its deadline, or the server's queued data for all streams passed its bound and this stream was the furthest behind.",
+      "meaning": "The client read too slowly: its queue passed `welcome.limits.queue_messages` or `welcome.limits.queue_bytes`, or a write to it passed its deadline. Under heavy load the streams furthest behind close sooner.",
       "action": "reconnect"
     },
     {
@@ -504,7 +504,7 @@
       "codes": [
         "EGRESS_LIMIT"
       ],
-      "meaning": "The account's streams on one server sent more than the operator's cap, or that server's outbound data passed its budget while the account's streams had the highest rate.",
+      "meaning": "The account's streams received more data at once than the service allows: join fewer or lighter rooms before you connect again.",
       "action": "final"
     },
     {
