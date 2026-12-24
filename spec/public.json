@@ -20070,7 +20070,7 @@
       "pulsight_internal_core_usecases_backtest.ExecutionCosts": {
         "properties": {
           "ata_rent_lamports": {
-            "description": "The deposit of the token account a position opens, in lamports. It leaves the cash when the\nposition opens and comes back when it is entirely sold. Default 2039280.",
+            "description": "The deposit of the token account a position opens, in lamports. It leaves the cash when the\nposition opens and comes back when it is entirely sold. Default 754475.",
             "type": "integer"
           },
           "base_fee_lamports": {
@@ -20117,7 +20117,7 @@
             ]
           },
           "wsol_rent_lamports": {
-            "description": "The deposit of the run's WSOL account, in lamports, taken at its first buy and locked until\nthe end. Default 2039280.",
+            "description": "The deposit of the run's WSOL account, in lamports, taken at its first buy and locked until\nthe end. Default 754475.",
             "type": "integer"
           }
         },
