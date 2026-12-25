@@ -6650,7 +6650,7 @@
         "description": "On-chain programs ranked over a window, up to 3 months: volume, users, revenue, transactions, and the rates of success, spam and transactions that are not swaps. Revenue is the net profit of an arbitrage program and the fees of a DEX; 0 means not measured. SOL filters are in whole SOL, rates in percent. The DEXs covered are listed at https://pulsight.xyz/docs/data-coverage",
         "parameters": [
           {
-            "description": "arbitrage, amm, router, unknown (none of the other three) or all. Default arbitrage",
+            "description": "arbitrage, amm, router, other (every other program Pulsight knows), unknown (the programs it does not know) or all. Default arbitrage",
             "in": "query",
             "name": "board",
             "schema": {
@@ -6695,6 +6695,18 @@
             "name": "offset",
             "schema": {
               "type": "integer"
+            }
+          },
+          {
+            "description": "Only programs of these categories (repeatable or comma-separated), each one of `categories` in the answer, or unknown. amm keeps dex too, and router keeps aggregator too",
+            "in": "query",
+            "name": "category",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
             }
           },
           {
@@ -6852,7 +6864,7 @@
         "description": "The totals of the programs board (volume, share of failed transactions, revenue, programs, new today, median, share of the top 10), with the distribution of the volume and of each filter's figure.",
         "parameters": [
           {
-            "description": "arbitrage, amm, router, unknown (none of the other three) or all. Default arbitrage",
+            "description": "arbitrage, amm, router, other (every other program Pulsight knows), unknown (the programs it does not know) or all. Default arbitrage",
             "in": "query",
             "name": "board",
             "schema": {
@@ -12695,7 +12707,7 @@
             "type": "number"
           },
           "top10_pct": {
-            "description": "The share of the circulating supply the 10 largest holders have, in percent. Null until it is\nknown.",
+            "description": "The share of the circulating supply the 10 largest holders have, in percent, the accounts of\nprograms and the Mayhem agent left out. Null until it is known.",
             "type": "number"
           },
           "top_dex": {
@@ -13220,6 +13232,9 @@
           "arbitrage": {
             "type": "integer"
           },
+          "other": {
+            "type": "integer"
+          },
           "router": {
             "type": "integer"
           },
@@ -13267,7 +13282,7 @@
             "type": "integer"
           },
           "category": {
-            "description": "The program's category. \"unknown\" when Pulsight has none for it.",
+            "description": "The program's category. \"other\" when Pulsight knows the program but has no category for it,\n\"unknown\" when it does not know the program.",
             "type": "string"
           },
           "censored": {
@@ -13335,6 +13350,13 @@
           "board": {
             "type": "string"
           },
+          "categories": {
+            "description": "How many programs of the board each category holds, the largest first. \"amm\" counts \"dex\" too,\nand \"router\" counts \"aggregator\" too.",
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_aggregator.ProgramCategoryCount"
+            },
+            "type": "array"
+          },
           "counts": {
             "$ref": "#/components/schemas/pulsight_internal_core_domain_aggregator.ProgramBoardCounts"
           },
@@ -13374,6 +13396,17 @@
           },
           "window": {
             "$ref": "#/components/schemas/pulsight_internal_core_domain_aggregator.Window"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_aggregator.ProgramCategoryCount": {
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "programs": {
+            "type": "integer"
           }
         },
         "type": "object"
@@ -13616,7 +13649,7 @@
             "type": "boolean"
           },
           "top10": {
-            "description": "% of circulating",
+            "description": "% of circulating, accounts of programs and the Mayhem agent left out",
             "type": "number"
           },
           "trader_quality": {
@@ -15429,6 +15462,10 @@
           "side": {
             "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Side"
           },
+          "signature": {
+            "description": "The transaction that closed it. Empty when it is not on record.",
+            "type": "string"
+          },
           "size": {
             "description": "The most the position reached, like `value_usd`.",
             "type": "number"
@@ -15919,10 +15956,21 @@
             "type": "string"
           },
           "side": {
-            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Side"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Side"
+              }
+            ],
+            "description": "Empty when the position it was paid on is not known."
+          },
+          "signature": {
+            "description": "Empty when the transaction is not on record.",
+            "type": "string"
           },
           "size": {
-            "type": "number"
+            "description": "Null when the position it was paid on is not known.",
+            "type": "number",
+            "nullable": true
           },
           "venue": {
             "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Venue"
