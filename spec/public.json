@@ -304,6 +304,126 @@
         "operationId": "getBacktestsLimits"
       }
     },
+    "/api/backtests/overview": {
+      "get": {
+        "description": "The backtests of your account in one line each: the period, the main figures and a small curve. The backtests of a deleted strategy are left out.",
+        "parameters": [
+          {
+            "description": "Keeps the backtests of one strategy",
+            "in": "query",
+            "name": "strategy_id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Keeps the backtests of the strategies whose name holds this text",
+            "in": "query",
+            "name": "name",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Keeps the backtests that made money, lost some, are still running or failed",
+            "in": "query",
+            "name": "outcome",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "gain",
+                "loss",
+                "running",
+                "failed"
+              ]
+            }
+          },
+          {
+            "description": "The best and the worst come by result in percent",
+            "in": "query",
+            "name": "sort",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "latest",
+                "best",
+                "worst"
+              ],
+              "default": "latest"
+            }
+          },
+          {
+            "description": "Page size (default 50, max 200)",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Page offset (default 0)",
+            "in": "query",
+            "name": "offset",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Total-Count": {
+                "description": "How many backtests match",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/pulsight_internal_core_usecases_backtest.RunOverview"
+                  },
+                  "type": "array"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-token": []
+          }
+        ],
+        "summary": "List Every Backtest",
+        "tags": [
+          "Backtests"
+        ],
+        "operationId": "getBacktestsOverview"
+      }
+    },
     "/api/backtests/pick-tokens": {
       "post": {
         "requestBody": {
@@ -606,6 +726,64 @@
           "Backtests"
         ],
         "operationId": "getBacktestsByIdDeclines"
+      }
+    },
+    "/api/backtests/{id}/perps": {
+      "get": {
+        "description": "The orders, the refusals and the alerts of a backtest on perpetual markets, oldest first, with amounts in dollars. The lists stay empty until the backtest is done. A backtest on tokens has its trades instead.",
+        "parameters": [
+          {
+            "description": "Backtest ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/pulsight_internal_core_usecases_backtest.PerpRows"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-token": []
+          }
+        ],
+        "summary": "Perpetual Orders of a Backtest",
+        "tags": [
+          "Backtests"
+        ],
+        "operationId": "getBacktestsByIdPerps"
       }
     },
     "/api/backtests/{id}/trades": {
@@ -1837,7 +2015,7 @@
     },
     "/api/mints/{pubkey}/activity": {
       "get": {
-        "description": "Returns the token's trades and network fees per minute over [from, to), in lamports and in micro-USD, with the totals before `from`. At most 25 hours. `fields` adds more: `tips`, `traders` (each minute's wallets as packed keys), `trader_base` (the wallets that traded before the range) and `launch` (the launch bundle and the first trade). The response's `fields` names what it carries.",
+        "description": "Returns the token's trades and network fees per minute over [from, to), in lamports and in micro-USD, with the totals before `from`. At most 25 hours. `fields` adds more: `tips`, `traders` (each minute's wallets as packed keys), `trader_base` (the wallets that traded before the range), `launch` (the launch bundle and the first trade), `volumes` (buys and sells apart), `buyers` and `sellers` (packed keys). The response's `fields` names what it carries.",
         "parameters": [
           {
             "description": "Mint pubkey",
@@ -1867,9 +2045,17 @@
             }
           },
           {
-            "description": "Opt-in parts, comma-separated: tips, traders, trader_base, launch",
+            "description": "Opt-in parts, comma-separated: tips, traders, trader_base, launch, volumes, buyers, sellers",
             "in": "query",
             "name": "fields",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Wallets whose trades get points of their own, comma-separated, at most 200",
+            "in": "query",
+            "name": "apart",
             "schema": {
               "type": "string"
             }
@@ -7144,6 +7330,16 @@
                 }
               }
             }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -7334,6 +7530,16 @@
           },
           "400": {
             "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -7562,6 +7768,16 @@
           },
           "404": {
             "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -10525,13 +10741,20 @@
       "internal_adapters_primary_http_handler.DashboardStats": {
         "properties": {
           "aggregate_sim_pnl_sol": {
+            "description": "The runs on tokens only.",
             "type": "number"
           },
           "backtested_trades": {
+            "description": "The fills of every run on tokens, and the positions every run on perpetual markets closed.",
             "type": "integer"
           },
           "best_run": {
-            "$ref": "#/components/schemas/internal_adapters_primary_http_handler.bestRunRef"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/internal_adapters_primary_http_handler.bestRunRef"
+              }
+            ],
+            "description": "Among the runs on tokens."
           },
           "running_backtests": {
             "type": "integer"
@@ -10567,6 +10790,13 @@
       },
       "internal_adapters_primary_http_handler.SimulationAssumptionsResponse": {
         "properties": {
+          "perp_simulation_assumptions": {
+            "description": "The same for a backtest on perpetual markets, as in its\n`perp_summary.simulation_assumptions`.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "simulation_assumptions": {
             "description": "What a backtest leaves out, in plain sentences. It is the same list as in each run's\n`summary.simulation_assumptions`.",
             "items": {
@@ -10608,7 +10838,11 @@
             "type": "string"
           },
           "total_pnl_sol": {
-            "description": "The run's own `summary.total_pnl_sol`.",
+            "description": "The run's own `summary.total_pnl_sol`. 0 on perpetual markets.",
+            "type": "number"
+          },
+          "total_pnl_usd": {
+            "description": "The run's own `perp_summary.result_usd`. Absent on tokens.",
             "type": "number"
           }
         },
@@ -10619,12 +10853,24 @@
           "draft": {
             "type": "boolean"
           },
+          "last_run": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_usecases_backtest.RunOverview"
+              }
+            ],
+            "description": "The newest run, with its curve. Absent when the strategy was never run."
+          },
           "last_run_at": {
             "description": "When that run finished, or when it was submitted if it has not.",
             "type": "string"
           },
           "last_run_pnl_sol": {
-            "description": "That run's `summary.total_pnl_sol`. Null until the run has a summary.",
+            "description": "That run's `summary.total_pnl_sol`. Null until the run has a summary, and on perpetual markets.",
+            "type": "number"
+          },
+          "last_run_pnl_usd": {
+            "description": "That run's `perp_summary.result_usd`. Absent on a strategy that trades tokens.",
             "type": "number"
           },
           "last_run_status": {
@@ -10632,7 +10878,7 @@
             "type": "string"
           },
           "last_run_trades": {
-            "description": "That run's `summary.trades`: every fill, buys included.",
+            "description": "That run's `summary.trades`: every fill, buys included. On perpetual markets, the positions it\nclosed.",
             "type": "integer"
           },
           "last_run_win_rate_pct": {
@@ -11332,10 +11578,20 @@
       "internal_adapters_primary_http_handler.validateStrategyRequest": {
         "properties": {
           "def": {
-            "$ref": "#/components/schemas/pulsight_internal_core_domain_strategy.StrategyDef"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_strategy.StrategyDef"
+              }
+            ],
+            "description": "The strategy definition. Its format is described at\nhttps://pulsight.xyz/docs/ai/strategy-json"
           },
           "venue": {
-            "$ref": "#/components/schemas/pulsight_internal_core_domain_strategy.VenueID"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_strategy.VenueID"
+              }
+            ],
+            "description": "The venue it has to run on. Defaults to `solana`."
           }
         },
         "type": "object"
@@ -12225,10 +12481,45 @@
       },
       "pulsight_internal_core_domain_aggregator.MintActivityPoint": {
         "properties": {
+          "apart": {
+            "description": "True on the point of the wallets named in `apart`. A minute then has up to two points: theirs,\nand everyone else's.",
+            "type": "boolean"
+          },
+          "buy_lamports": {
+            "description": "What the buys and the sells were worth, in lamports. Served with the `volumes` field.",
+            "type": "integer"
+          },
+          "buyers": {
+            "description": "The wallets that bought in the minute, packed as in `traders`. Served with the `buyers` field.",
+            "format": "byte",
+            "type": "string"
+          },
+          "buys": {
+            "description": "The minute's buys and sells, counted apart. Served with the `volumes` field.",
+            "type": "integer"
+          },
           "fees_lamports": {
             "type": "integer"
           },
           "fees_micro_usd": {
+            "type": "integer"
+          },
+          "last_buy_ts": {
+            "description": "The minute's last buy and last sell, in unix seconds. Absent when there was none. Served with\nthe `volumes` field.",
+            "type": "integer"
+          },
+          "last_sell_ts": {
+            "type": "integer"
+          },
+          "sell_lamports": {
+            "type": "integer"
+          },
+          "sellers": {
+            "description": "The wallets that sold in the minute, packed as in `traders`. Served with the `sellers` field.",
+            "format": "byte",
+            "type": "string"
+          },
+          "sells": {
             "type": "integer"
           },
           "swaps": {
@@ -12248,6 +12539,10 @@
             "type": "string"
           },
           "ts": {
+            "type": "integer"
+          },
+          "volume_micro_usd": {
+            "description": "What the buys and the sells were worth together, in micro-USD. Served with the `volumes`\nfield.",
             "type": "integer"
           }
         },
@@ -17636,7 +17931,9 @@
           "gte",
           "lt",
           "lte",
-          "eq"
+          "eq",
+          "crosses_above",
+          "crosses_below"
         ],
         "type": "string",
         "x-enum-varnames": [
@@ -17644,7 +17941,9 @@
           "ComparisonGte",
           "ComparisonLt",
           "ComparisonLte",
-          "ComparisonEq"
+          "ComparisonEq",
+          "ComparisonCrossesAbove",
+          "ComparisonCrossesBelow"
         ]
       },
       "pulsight_internal_core_domain_strategy.ConfluenceCount": {
@@ -17771,6 +18070,18 @@
       },
       "pulsight_internal_core_domain_strategy.GlobalConstraints": {
         "properties": {
+          "budget_sol": {
+            "description": "The most SOL the strategy can have spent, over all its tokens. What sales bring back can be\nspent again, and a loss stays spent. Absent means the whole balance.",
+            "type": "number"
+          },
+          "daily_loss_stop_sol": {
+            "description": "The loss of one day, in SOL and fees included, after which the strategy stops buying until\nmidnight UTC. Its sales go on. Absent means never.",
+            "type": "number"
+          },
+          "daily_loss_stop_usd": {
+            "description": "The loss of one day, in dollars, after which the strategy opens nothing until midnight UTC. It\nstill closes. Absent means never.",
+            "type": "number"
+          },
           "max_buy_sol": {
             "type": "number"
           },
@@ -17785,11 +18096,35 @@
             "type": "integer"
           },
           "max_concurrent_tokens": {
-            "description": "The most tokens the strategy may hold at once. Absent keeps the limit of the Token Selection,\n0 means unlimited, and any other number replaces that limit.",
+            "description": "The most tokens the strategy may hold at once. Absent means 10 and 0 means no limit. A\nstrategy that scans the market holds 100 at most.",
+            "type": "integer"
+          },
+          "max_margin_usd": {
+            "description": "The most margin in one market, in dollars. Absent means unlimited.",
+            "type": "number"
+          },
+          "max_open_positions": {
+            "description": "The most positions open at once. Absent means unlimited.",
+            "type": "integer"
+          },
+          "max_opens_per_market_per_hour": {
+            "description": "The most orders that open or add in one market over an hour. Absent means unlimited.",
+            "type": "integer"
+          },
+          "max_opens_per_position": {
+            "description": "On perpetual markets, the most orders that open or add to one position. Absent means one, or\nno limit when the rule follows a trader. The limits below are for perpetual markets too, and\nthe ones in SOL are for tokens.",
             "type": "integer"
           },
           "max_position_exposure_sol": {
             "description": "The most SOL one position can cost. 0 means unlimited. A buy that would go past it is\nskipped.",
+            "type": "number"
+          },
+          "max_total_exposure_sol": {
+            "description": "The most SOL all open positions can cost together. Absent means unlimited.",
+            "type": "number"
+          },
+          "max_total_margin_usd": {
+            "description": "The most margin in all markets together, in dollars. Absent means unlimited.",
             "type": "number"
           },
           "min_buy_sol": {
@@ -17814,6 +18149,19 @@
       },
       "pulsight_internal_core_domain_strategy.NodeKind": {
         "type": "object"
+      },
+      "pulsight_internal_core_domain_strategy.PerpSide": {
+        "enum": [
+          "long",
+          "short",
+          "theirs"
+        ],
+        "type": "string",
+        "x-enum-varnames": [
+          "PerpLong",
+          "PerpShort",
+          "PerpTheirs"
+        ]
       },
       "pulsight_internal_core_domain_strategy.Record": {
         "properties": {
@@ -17841,6 +18189,10 @@
           "id": {
             "type": "string"
           },
+          "layout": {
+            "description": "The strategy builder's own page: where it shows each block. Nothing else reads it.",
+            "type": "object"
+          },
           "name": {
             "type": "string"
           },
@@ -17849,6 +18201,13 @@
           },
           "user_id": {
             "type": "string"
+          },
+          "warnings": {
+            "description": "What the last write left out, such as a field that does not exist. Absent when nothing was, and\non a read.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "type": "object"
@@ -17899,11 +18258,15 @@
                 "$ref": "#/components/schemas/pulsight_internal_core_domain_strategy.SubGraph"
               }
             ],
-            "description": "The Token Selection: the conditions a token must meet for the strategy to trade it. Absent on\na strategy that follows its wallets' tokens or is given tokens at each run."
+            "description": "Where the tokens come from: one `token_source` block. Absent on a strategy that follows the\ntokens of the traders it copies, or is given tokens at each run."
           },
           "timeframe": {
             "description": "The timeframe the strategy was built for. Empty when it names none. A run still takes its\nown.",
             "type": "string"
+          },
+          "version": {
+            "description": "The version of the format the strategy needs. Absent for the first one. Set when a strategy is\nsaved.",
+            "type": "integer"
           }
         },
         "type": "object"
@@ -19174,6 +19537,7 @@
       "pulsight_internal_core_ports_input.StrategyValidation": {
         "properties": {
           "errors": {
+            "description": "Everything to fix, each with the block and the field it is about.",
             "items": {
               "type": "string"
             },
@@ -19181,6 +19545,13 @@
           },
           "valid": {
             "type": "boolean"
+          },
+          "warnings": {
+            "description": "What a save would leave out, such as a field that does not exist.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "type": "object"
@@ -19340,6 +19711,60 @@
         },
         "type": "object"
       },
+      "pulsight_internal_core_usecases_backtest.BacktestAct": {
+        "properties": {
+          "act": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_usecases_backtest.BacktestActKind"
+              }
+            ],
+            "description": "`pause_token`, `stop_strategy` or `alert`."
+          },
+          "mint": {
+            "description": "The token whose rule acted.",
+            "type": "string"
+          },
+          "rule": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_usecases_backtest.OrderRule"
+              }
+            ],
+            "description": "The block that acted and what made it act."
+          },
+          "sells_first": {
+            "description": "Whether a stop sold every open position first.",
+            "type": "boolean"
+          },
+          "text": {
+            "description": "The message of an alert.",
+            "type": "string"
+          },
+          "ts": {
+            "description": "When it happened, in epoch seconds.",
+            "type": "integer"
+          },
+          "until": {
+            "description": "The end of a pause, in epoch seconds.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_usecases_backtest.BacktestActKind": {
+        "enum": [
+          "pause_token",
+          "stop_strategy",
+          "alert"
+        ],
+        "type": "string",
+        "x-enum-varnames": [
+          "ActPauseToken",
+          "ActStopStrategy",
+          "ActAlert"
+        ]
+      },
       "pulsight_internal_core_usecases_backtest.BacktestBreakdown": {
         "properties": {
           "backtest_id": {
@@ -19414,6 +19839,14 @@
             "description": "The SOL the trade would have spent or brought. 0 when its size could not be computed.",
             "type": "number"
           },
+          "rule": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_usecases_backtest.OrderRule"
+              }
+            ],
+            "description": "The block that wanted to trade and what made it act. Absent on an older run."
+          },
           "side": {
             "$ref": "#/components/schemas/pulsight_internal_core_usecases_backtest.Side"
           },
@@ -19444,7 +19877,7 @@
       "pulsight_internal_core_usecases_backtest.BacktestEstimate": {
         "properties": {
           "credits": {
-            "description": "What the run should cost, in api credits: 10 per token and day, 20 below a one-minute\ntimeframe, doubled when each pool is simulated. At least 100, and never more than\n`credits_hold`.",
+            "description": "What the run should cost, in api credits: 10 per token and day, 20 below a one-minute\ntimeframe, doubled when each pool is simulated, and doubled again when the strategy uses an\n`any_trade` block. At least 100, and never more than `credits_hold`.",
             "type": "integer"
           },
           "credits_hold": {
@@ -19547,10 +19980,19 @@
             "type": "integer"
           },
           "native_reserve_pct": {
+            "description": "The share of the cash the run keeps away from buys, in percent.",
             "type": "number"
           },
           "per_pool": {
             "type": "boolean"
+          },
+          "perp_summary": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_usecases_backtest.PerpSummary"
+              }
+            ],
+            "description": "The result of a run on perpetual markets, which has no `summary`."
           },
           "progress_note": {
             "type": "string"
@@ -19569,6 +20011,10 @@
             "type": "string"
           },
           "starting_balance_sol": {
+            "type": "number"
+          },
+          "starting_balance_usd": {
+            "description": "The starting balance of a run on perpetual markets, in dollars. Absent on a run on tokens.",
             "type": "number"
           },
           "status": {
@@ -19628,11 +20074,11 @@
             "description": "What each transaction pays on top of the swap: the network fee, the account deposits and the\nminimum tips of the landing services. A field you leave out takes its default."
           },
           "latency_slots": {
-            "description": "How many blocks late the copies land, 0 to 3. At 0, the default, a copy fills at the price\nthe copied swap left, and slippage is always charged. From 1 to 3, it fills at the pool's\nreal price that many blocks later, and `slippage_bps` becomes a limit: past it, the buy fails\nand pays its fees. Trades driven by candles are not affected.",
+            "description": "How many blocks late the copies land, 0 to 3. At 0, the default, a copy fills at the price\nthe copied swap left, and slippage is always charged. From 1 to 3, it fills at the pool's\nreal price that many blocks later, and `slippage_bps` becomes a limit: past it, the buy fails\nand pays its fees. A trade driven by a candle fills at its close at 0, with slippage. From 1\nto 3, it fills at the pool's real price one second later, without slippage or limit.",
             "type": "integer"
           },
           "native_reserve_pct": {
-            "description": "The share of the cash buys cannot use, in percent, 0 to 50, and at least 0.01 SOL when above\n0. Default 0. Refused with `unlimited_capital`.",
+            "description": "The share of the cash buys cannot use, in percent, 0 to 50, and at least 0.01 SOL when above\n0. Default 5. Refused with `unlimited_capital`, which keeps nothing aside.",
             "type": "number"
           },
           "per_pool": {
@@ -19643,6 +20089,10 @@
             "$ref": "#/components/schemas/pulsight_internal_core_usecases_backtest.TokenScope"
           },
           "starting_balance_sol": {
+            "type": "number"
+          },
+          "starting_balance_usd": {
+            "description": "The balance of a strategy on perpetual markets, in dollars. It takes the place of\n`starting_balance_sol`, and the options of tokens are left out.",
             "type": "number"
           },
           "strategy_id": {
@@ -19688,6 +20138,17 @@
       },
       "pulsight_internal_core_usecases_backtest.BacktestSummary": {
         "properties": {
+          "acts": {
+            "description": "The pauses, alerts and stop of the run, in order. The first 200 only.",
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_usecases_backtest.BacktestAct"
+            },
+            "type": "array"
+          },
+          "alerts": {
+            "description": "How many alerts the rules sent.",
+            "type": "integer"
+          },
           "ata_rent_locked_sol": {
             "description": "The deposits of token accounts still open at the end of the run, one per open position. They\nare not a cost: each comes back when its position closes.",
             "type": "number"
@@ -19824,6 +20285,10 @@
           "our_median_price_impact_pct": {
             "type": "number"
           },
+          "pauses": {
+            "description": "How many times a rule paused a token.",
+            "type": "integer"
+          },
           "per_pool": {
             "description": "Whether the run simulated each market of a token on its own.",
             "type": "boolean"
@@ -19868,6 +20333,10 @@
           "starting_balance_sol": {
             "type": "number"
           },
+          "stopped_at": {
+            "description": "When the strategy stopped itself, in epoch seconds. Absent when it ran to the end.",
+            "type": "integer"
+          },
           "target_avg_price_impact_pct": {
             "type": "number"
           },
@@ -19876,6 +20345,10 @@
           },
           "tips_paid_sol": {
             "type": "number"
+          },
+          "tokens_traded": {
+            "description": "How many tokens it traded. Absent when it traded none.",
+            "type": "integer"
           },
           "total_pnl_sol": {
             "type": "number"
@@ -19891,7 +20364,7 @@
             "type": "number"
           },
           "warnings": {
-            "description": "What to know about this run's data, such as a token selection that stopped at its limit.",
+            "description": "What to know about this run's data, such as a search for tokens that stopped at its limit.",
             "items": {
               "type": "string"
             },
@@ -19923,7 +20396,7 @@
             "type": "integer"
           },
           "landing_drift_bps": {
-            "description": "How far the price moved against you between the copied swap and your copy, in basis points.\nPositive means it cost you, on a buy or a sale. 0 means nobody traded in between. Absent on a\nrun without latency and on trades driven by candles.",
+            "description": "How far the price moved against you before your trade landed, in basis points. It starts from\nthe copied swap, or from the candle's close on a trade driven by candles. Positive means it\ncost you, on a buy or a sale. 0 means nobody traded in between. Absent on a run without\nlatency.",
             "type": "number"
           },
           "mint": {
@@ -19934,7 +20407,7 @@
             "type": "number"
           },
           "pool": {
-            "description": "The pool the trade executed in: the one the copied wallet used for a copy, or the one you\nchose. Absent when the run took the token's main pool.",
+            "description": "The pool that set the trade's price: the copied trade's own, else the token's market.",
             "type": "string"
           },
           "pool_sol_at_trigger": {
@@ -19953,6 +20426,14 @@
           "rent_sol": {
             "description": "The account deposits this trade moved out of the cash: the token account's when a position\nopens, plus one for the run on its first buy. Negative when the position closes and the\ndeposit comes back. It is not a cost.",
             "type": "number"
+          },
+          "rule": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_usecases_backtest.OrderRule"
+              }
+            ],
+            "description": "The block that placed the order and what made it act. Absent on a sale forced at the end of a\nscope, and on an older run."
           },
           "side": {
             "$ref": "#/components/schemas/pulsight_internal_core_usecases_backtest.Side"
@@ -20016,8 +20497,18 @@
           "reverted",
           "unmirrored",
           "curve_complete",
+          "untradable",
+          "no_free_slot",
+          "not_selected",
+          "budget",
+          "total_exposure_cap",
+          "max_positions",
+          "daily_loss",
           "insufficient_balance",
-          "not_landed"
+          "not_landed",
+          "paused",
+          "price_moved",
+          "no_amount"
         ],
         "type": "string",
         "x-enum-varnames": [
@@ -20034,8 +20525,18 @@
           "DeclineReverted",
           "DeclineUnmirrored",
           "DeclineCurveComplete",
+          "DeclineUntradable",
+          "DeclineNoFreeSlot",
+          "DeclineNotSelected",
+          "DeclineBudget",
+          "DeclineTotalExposureCap",
+          "DeclineMaxPositions",
+          "DeclineDailyLoss",
           "DeclineInsufficientBalance",
-          "DeclineNotLanded"
+          "DeclineNotLanded",
+          "DeclinePaused",
+          "DeclinePriceMoved",
+          "DeclineNoAmount"
         ]
       },
       "pulsight_internal_core_usecases_backtest.EdgeStats": {
@@ -20194,8 +20695,15 @@
           "last_ts": {
             "type": "string"
           },
+          "losses": {
+            "type": "integer"
+          },
           "mint": {
             "type": "string"
+          },
+          "net_pnl_sol": {
+            "description": "What the token brought or cost the run: the realized PnL, less the costs of its buys and of\nits failed transactions, plus the position still open at the end.",
+            "type": "number"
           },
           "pool": {
             "description": "The pool most of the token's trades used.",
@@ -20205,6 +20713,409 @@
             "type": "number"
           },
           "sells": {
+            "type": "integer"
+          },
+          "wins": {
+            "description": "The sells that made a profit, and those that made a loss.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_usecases_backtest.OrderRule": {
+        "properties": {
+          "because": {
+            "description": "The conditions that made it act, each with what it read. On a refused order, the conditions that\nwere met.",
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_usecases_backtest.RuleCause"
+            },
+            "type": "array"
+          },
+          "graph": {
+            "description": "The graph of the block, such as `entry` or `exit`.",
+            "type": "string"
+          },
+          "node": {
+            "description": "The id of the block in that graph.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_usecases_backtest.PerpAct": {
+        "enum": [
+          "open",
+          "add",
+          "reduce",
+          "close",
+          "liquidate"
+        ],
+        "type": "string",
+        "x-enum-varnames": [
+          "PerpActOpen",
+          "PerpActAdd",
+          "PerpActReduce",
+          "PerpActClose",
+          "PerpActLiquidate"
+        ]
+      },
+      "pulsight_internal_core_usecases_backtest.PerpAlert": {
+        "properties": {
+          "market": {
+            "type": "string"
+          },
+          "rule": {
+            "$ref": "#/components/schemas/pulsight_internal_core_usecases_backtest.OrderRule"
+          },
+          "text": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_usecases_backtest.PerpDecline": {
+        "properties": {
+          "detail": {
+            "description": "The reason in a few words, such as the limit that was reached.",
+            "type": "string"
+          },
+          "idx": {
+            "type": "integer"
+          },
+          "margin_usd": {
+            "description": "The margin the order would have put in, in dollars.",
+            "type": "number"
+          },
+          "market": {
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/pulsight_internal_core_usecases_backtest.PerpDeclineReason"
+          },
+          "rule": {
+            "$ref": "#/components/schemas/pulsight_internal_core_usecases_backtest.OrderRule"
+          },
+          "side": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_strategy.PerpSide"
+          },
+          "signature": {
+            "type": "string"
+          },
+          "trader": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_usecases_backtest.PerpDeclineReason": {
+        "enum": [
+          "cooldown",
+          "unpriced",
+          "zero_size",
+          "max_positions",
+          "daily_loss",
+          "other_side",
+          "opens_per_position",
+          "opens_per_hour",
+          "margin_cap",
+          "not_enough_margin",
+          "over_leverage",
+          "thin_book",
+          "price_limit",
+          "nothing_to_close"
+        ],
+        "type": "string",
+        "x-enum-varnames": [
+          "PerpDeclineCooldown",
+          "PerpDeclineUnpriced",
+          "PerpDeclineZeroSize",
+          "PerpDeclineMaxPositions",
+          "PerpDeclineDailyLoss",
+          "PerpDeclineOtherSide",
+          "PerpDeclineOpensPerPosition",
+          "PerpDeclineOpensPerHour",
+          "PerpDeclineMarginCap",
+          "PerpDeclineNotEnoughMargin",
+          "PerpDeclineOverLeverage",
+          "PerpDeclineThinBook",
+          "PerpDeclinePriceLimit",
+          "PerpDeclineNothingToClose"
+        ]
+      },
+      "pulsight_internal_core_usecases_backtest.PerpHeld": {
+        "properties": {
+          "entry_price": {
+            "type": "number"
+          },
+          "liquidation_price": {
+            "description": "The mark price that would close it by force. Absent when none would.",
+            "type": "number"
+          },
+          "margin_usd": {
+            "type": "number"
+          },
+          "size": {
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_usecases_backtest.PerpOpenPosition": {
+        "properties": {
+          "entry_price": {
+            "type": "number"
+          },
+          "funding_usd": {
+            "type": "number"
+          },
+          "leverage": {
+            "type": "number"
+          },
+          "liquidation_price": {
+            "description": "The mark price that would close it by force. Absent when none would.",
+            "type": "number"
+          },
+          "margin_usd": {
+            "type": "number"
+          },
+          "mark": {
+            "description": "The mark price at the end.",
+            "type": "number"
+          },
+          "market": {
+            "type": "string"
+          },
+          "opened_at": {
+            "description": "When it was opened, in epoch seconds.",
+            "type": "integer"
+          },
+          "result_pct": {
+            "description": "The result in percent of the margin.",
+            "type": "number"
+          },
+          "result_usd": {
+            "type": "number"
+          },
+          "side": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_strategy.PerpSide"
+          },
+          "size": {
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_usecases_backtest.PerpOrder": {
+        "properties": {
+          "act": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_usecases_backtest.PerpAct"
+              }
+            ],
+            "description": "`open`, `add`, `reduce`, `close` or `liquidate`."
+          },
+          "fee_usd": {
+            "type": "number"
+          },
+          "funding_usd": {
+            "description": "The funding received on the part it closed. Negative when it was paid.",
+            "type": "number"
+          },
+          "held": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_usecases_backtest.PerpHeld"
+              }
+            ],
+            "description": "What is held after the order. Absent once nothing is."
+          },
+          "idx": {
+            "type": "integer"
+          },
+          "leverage": {
+            "type": "number"
+          },
+          "margin_usd": {
+            "description": "The margin it put in, or the part of the margin it gave back.",
+            "type": "number"
+          },
+          "mark": {
+            "description": "The mark price at that moment.",
+            "type": "number"
+          },
+          "market": {
+            "type": "string"
+          },
+          "price": {
+            "description": "The price it was filled at.",
+            "type": "number"
+          },
+          "result_pct": {
+            "description": "The same result, in percent of the margin of that part.",
+            "type": "number"
+          },
+          "result_usd": {
+            "description": "What the part it closed earned, fees and funding included. Absent on an opening.",
+            "type": "number"
+          },
+          "rule": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_usecases_backtest.OrderRule"
+              }
+            ],
+            "description": "The block that placed the order and what made it act. Absent on a liquidation."
+          },
+          "share": {
+            "description": "The part of the position it closed, from 0 to 1.",
+            "type": "number"
+          },
+          "side": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_strategy.PerpSide"
+              }
+            ],
+            "description": "The side of the position, `long` or `short`."
+          },
+          "signature": {
+            "type": "string"
+          },
+          "size": {
+            "description": "The size of the order, in units of the market's asset.",
+            "type": "number"
+          },
+          "trader": {
+            "description": "The trader it follows, and the transaction it follows.",
+            "type": "string"
+          },
+          "ts": {
+            "description": "When it was filled, in epoch seconds.",
+            "type": "integer"
+          },
+          "usd": {
+            "description": "The size of the order in dollars.",
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_usecases_backtest.PerpRows": {
+        "properties": {
+          "alerts": {
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_usecases_backtest.PerpAlert"
+            },
+            "type": "array"
+          },
+          "declines": {
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_usecases_backtest.PerpDecline"
+            },
+            "type": "array"
+          },
+          "orders": {
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_usecases_backtest.PerpOrder"
+            },
+            "type": "array"
+          },
+          "truncated": {
+            "description": "True when the run did more than these lists keep: 20,000 orders, 5,000 refusals and 1,000\nalerts at most, the oldest ones.",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_usecases_backtest.PerpSummary": {
+        "properties": {
+          "alerts": {
+            "type": "integer"
+          },
+          "curve": {
+            "description": "What the run was worth over time: about 500 points, each an epoch second and dollars. A list\nof runs leaves it out.",
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "declined": {
+            "description": "The orders a limit refused.",
+            "type": "integer"
+          },
+          "ending_usd": {
+            "description": "What the balance and the open positions are worth at the end.",
+            "type": "number"
+          },
+          "fees_usd": {
+            "type": "number"
+          },
+          "funding_usd": {
+            "description": "The funding received. Negative when it was paid.",
+            "type": "number"
+          },
+          "liquidated": {
+            "type": "integer"
+          },
+          "lost": {
+            "type": "integer"
+          },
+          "max_drawdown_pct": {
+            "type": "number"
+          },
+          "max_drawdown_usd": {
+            "description": "The largest fall from a high, in dollars and in percent.",
+            "type": "number"
+          },
+          "open": {
+            "description": "The positions still open at the end.",
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_usecases_backtest.PerpOpenPosition"
+            },
+            "type": "array"
+          },
+          "positions": {
+            "description": "The positions closed, and how they ended.",
+            "type": "integer"
+          },
+          "result_pct": {
+            "description": "The result in percent of the starting balance.",
+            "type": "number"
+          },
+          "result_usd": {
+            "type": "number"
+          },
+          "simulation_assumptions": {
+            "description": "What the simulation leaves out, in plain sentences. A list of runs leaves it out.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "starting_usd": {
+            "type": "number"
+          },
+          "volume_usd": {
+            "type": "number"
+          },
+          "warnings": {
+            "description": "What to know about this run's data, such as a market whose prices start later than the period.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "won": {
             "type": "integer"
           }
         },
@@ -20293,6 +21204,157 @@
         },
         "type": "object"
       },
+      "pulsight_internal_core_usecases_backtest.RuleCause": {
+        "properties": {
+          "node": {
+            "description": "The id of the condition, in the same graph.",
+            "type": "string"
+          },
+          "read": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_usecases_backtest.RuleReading"
+              }
+            ],
+            "description": "What the condition read at that moment. Absent when it reads no number."
+          },
+          "trader": {
+            "description": "The trader who acted. Present when the condition follows several traders.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_usecases_backtest.RuleReading": {
+        "properties": {
+          "unit": {
+            "description": "The unit of the value, such as `sol`, `percent`, `gain`, `count` or `seconds`.",
+            "type": "string"
+          },
+          "value": {
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_usecases_backtest.RunCurrency": {
+        "enum": [
+          "SOL",
+          "USD"
+        ],
+        "type": "string",
+        "x-enum-varnames": [
+          "RunInSol",
+          "RunInUsd"
+        ]
+      },
+      "pulsight_internal_core_usecases_backtest.RunOverview": {
+        "properties": {
+          "created_at": {
+            "type": "string"
+          },
+          "currency": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_usecases_backtest.RunCurrency"
+              }
+            ],
+            "description": "`SOL`, or `USD` on perpetual markets. The amounts below are in it."
+          },
+          "error": {
+            "description": "Why the run failed. Absent when it did not.",
+            "type": "string"
+          },
+          "finished_at": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "markets": {
+            "description": "The perpetual markets it played. Absent on tokens.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "mint": {
+            "description": "The token of a run on a single one.",
+            "type": "string"
+          },
+          "progress_pct": {
+            "type": "integer"
+          },
+          "result": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_usecases_backtest.RunResult"
+              }
+            ],
+            "description": "What the run gave. Absent until it is done."
+          },
+          "starting_balance": {
+            "type": "number"
+          },
+          "status": {
+            "$ref": "#/components/schemas/pulsight_internal_core_usecases_backtest.BacktestStatus"
+          },
+          "strategy_id": {
+            "type": "string"
+          },
+          "strategy_name": {
+            "description": "The name the strategy has now.",
+            "type": "string"
+          },
+          "time_from": {
+            "description": "The start of the period it played.",
+            "type": "string"
+          },
+          "time_to": {
+            "type": "string"
+          },
+          "timeframe": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_aggregator.Timeframe"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_usecases_backtest.RunResult": {
+        "properties": {
+          "curve": {
+            "description": "What the run was worth over its period: 60 values at regular times. Absent when it did not trade.",
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "losses": {
+            "type": "integer"
+          },
+          "max_drawdown": {
+            "description": "The largest fall from a high.",
+            "type": "number"
+          },
+          "pnl": {
+            "type": "number"
+          },
+          "roi_pct": {
+            "type": "number"
+          },
+          "tokens_traded": {
+            "description": "How many tokens it traded. Absent on perpetual markets.",
+            "type": "integer"
+          },
+          "trades": {
+            "description": "Every fill, buys included. On perpetual markets, the positions it closed.",
+            "type": "integer"
+          },
+          "wins": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
       "pulsight_internal_core_usecases_backtest.Side": {
         "enum": [
           "buy",
@@ -20341,9 +21403,11 @@
       "pulsight_internal_core_usecases_backtest.TimeRange": {
         "properties": {
           "from": {
+            "description": "First moment of the run.",
             "type": "string"
           },
           "to": {
+            "description": "End of the run, not included. A moment to come is read as now.",
             "type": "string"
           }
         },
