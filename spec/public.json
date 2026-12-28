@@ -1699,6 +1699,18 @@
             }
           },
           {
+            "description": "Only these tokens, at most 100 (repeatable or comma-separated). It also lifts the default liquidity floor, and a token that did not trade in the last 24 hours is left out",
+            "in": "query",
+            "name": "mint",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
             "description": "trades, traders, recent, volume, buys, sells, net_buy, price_change, liquidity_usdc, age (newest first) or organic (number of organic traders)",
             "in": "query",
             "name": "sort",
@@ -5391,6 +5403,83 @@
         "operationId": "getPerpsPositioning"
       }
     },
+    "/api/perps/traded-markets": {
+      "get": {
+        "description": "Every market a list of wallets traded over a period, or holds a position on now. There is one entry per market and venue, the largest volume first. Figures add the wallets up, and `traders` names them.",
+        "parameters": [
+          {
+            "description": "The wallets, at most 100 (repeatable or comma-separated)",
+            "in": "query",
+            "name": "trader",
+            "required": true,
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "description": "Period",
+            "in": "query",
+            "name": "period",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1d",
+                "7d",
+                "30d",
+                "all"
+              ],
+              "default": "7d"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.TradedMarkets"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/internal_adapters_primary_http_handler.errorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-token": []
+          }
+        ],
+        "summary": "Perps markets of a list of wallets",
+        "tags": [
+          "Perps"
+        ],
+        "operationId": "getPerpsTradedMarkets"
+      }
+    },
     "/api/perps/traders": {
       "get": {
         "description": "Perps traders ranked on one figure of a period, with what each holds now. Net PnL is realized PnL plus funding minus fees. A rank on win rate, return, profit factor, hold or leverage needs `min_closed` closed positions. Money is a `{sol, usd}` pair in lamports and micro-dollars, or micro-dollars alone when its name ends in `_usd`.",
@@ -5455,7 +5544,7 @@
             }
           },
           {
-            "description": "known keeps the wallets that carry a public label, all ranks everyone. When absent, known once 20 of them trade, all until then: `scope` in the answer says which. A search ignores it.",
+            "description": "known keeps the wallets that carry a public label, all ranks everyone. When absent, known once 20 of them trade, all until then: `scope` in the answer says which. A search and `trader` ignore it.",
             "in": "query",
             "name": "scope",
             "schema": {
@@ -5467,11 +5556,23 @@
             }
           },
           {
-            "description": "Wallet address, or its first characters",
+            "description": "A wallet address, its first characters, or a part of a known wallet's name",
             "in": "query",
             "name": "search",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "description": "Only these wallets, at most 100 (repeatable or comma-separated)",
+            "in": "query",
+            "name": "trader",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
             }
           },
           {
@@ -9035,7 +9136,7 @@
             }
           },
           {
-            "description": "The window the page is ranked over. It lists the traders with at least 10 trades in the last 30 days who traded in the window, or all of them for the lifetime. A `search`, `favorites_only` or `tracked_only` page matches wallets whatever their activity. An `f=` filter without a window reads 30 days when window=30d, and 7 days otherwise.",
+            "description": "The window the page is ranked over. It lists the traders with at least 10 trades in the last 30 days who traded in the window, or all of them for the lifetime. A `search`, `wallet`, `favorites_only` or `tracked_only` page matches wallets whatever their activity. An `f=` filter without a window reads 30 days when window=30d, and 7 days otherwise.",
             "in": "query",
             "name": "window",
             "schema": {
@@ -9053,6 +9154,26 @@
             "description": "Filters as `key[_window]|op|value[|value2]`, combined with AND. A key without a window reads 30 days when window=30d, and 7 days otherwise. A buy-impact key needs its window on a 1d or all page. `label|any|<category>[,<category>]` keeps the known wallets of these categories, such as kol, pumpfun or fomo, and `label|any|*` every known wallet.",
             "in": "query",
             "name": "f",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "description": "A wallet address, its first characters, or a part of a known wallet's name",
+            "in": "query",
+            "name": "search",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only these wallets, at most 100 (repeatable or comma-separated)",
+            "in": "query",
+            "name": "wallet",
             "explode": true,
             "schema": {
               "type": "array",
@@ -9115,7 +9236,7 @@
             }
           },
           "400": {
-            "description": "INVALID_INPUT: a sort_by with no figure for the window, an unknown unit, or a `ref` that is missing, not a wallet, or has fewer than 3 traits measured",
+            "description": "INVALID_INPUT: a sort_by with no figure for the window, an unknown unit, a `wallet` that is no address or more than 100 of them, or a `ref` that is missing, not a wallet, or has fewer than 3 traits measured",
             "content": {
               "application/json": {
                 "schema": {
@@ -9277,10 +9398,10 @@
     },
     "/api/traders/search": {
       "get": {
-        "description": "Finds traders by wallet address, whole or by its first characters.",
+        "description": "Finds traders by wallet address, whole or by its first characters, or by a part of a known wallet's name.",
         "parameters": [
           {
-            "description": "Wallet address or address prefix",
+            "description": "A wallet address, its first characters, or a part of a known wallet's name",
             "in": "query",
             "name": "q",
             "schema": {
@@ -10791,11 +10912,21 @@
       "internal_adapters_primary_http_handler.SimulationAssumptionsResponse": {
         "properties": {
           "perp_simulation_assumptions": {
-            "description": "The same for a backtest on perpetual markets, as in its\n`perp_summary.simulation_assumptions`.",
+            "description": "The same for a backtest on the perpetual markets of Phoenix, as in its\n`perp_summary.simulation_assumptions`.",
             "items": {
               "type": "string"
             },
             "type": "array"
+          },
+          "perp_simulation_assumptions_by_venue": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "description": "The same for each venue of perpetual markets, such as `jupiter`.",
+            "type": "object"
           },
           "simulation_assumptions": {
             "description": "What a backtest leaves out, in plain sentences. It is the same list as in each run's\n`summary.simulation_assumptions`.",
@@ -16545,6 +16676,20 @@
             ],
             "description": "The venue the price comes from: the one with an order book, else the one that\ntrades the market most."
           },
+          "rates": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Rates"
+              }
+            ],
+            "description": "The rates of the last hour on the venue that lists the market. Null when several\nvenues are added up.",
+            "nullable": true
+          },
+          "reopens_at": {
+            "description": "When the market takes orders again. Null while a venue takes them.",
+            "type": "string",
+            "nullable": true
+          },
           "side": {
             "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.SideShare"
           },
@@ -16637,6 +16782,20 @@
               }
             ],
             "description": "The venue the price comes from: the one with an order book, else the one that\ntrades the market most."
+          },
+          "rates": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Rates"
+              }
+            ],
+            "description": "The rates of the last hour on the venue that lists the market. Null when several\nvenues are added up.",
+            "nullable": true
+          },
+          "reopens_at": {
+            "description": "When the market takes orders again. Null while a venue takes them.",
+            "type": "string",
+            "nullable": true
           },
           "side": {
             "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.SideShare"
@@ -17653,6 +17812,57 @@
         },
         "type": "object"
       },
+      "pulsight_internal_core_domain_perps.TradedMarket": {
+        "properties": {
+          "class": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Class"
+          },
+          "closed": {
+            "type": "integer"
+          },
+          "market": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "net": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+          },
+          "open": {
+            "description": "Positions the wallets have open on it now.",
+            "type": "integer"
+          },
+          "traders": {
+            "description": "The wallets that traded it over the period or hold it now, the largest volume first.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "venue": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Venue"
+          },
+          "volume": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Money"
+          }
+        },
+        "type": "object"
+      },
+      "pulsight_internal_core_domain_perps.TradedMarkets": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.TradedMarket"
+            },
+            "type": "array"
+          },
+          "period": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_perps.Period"
+          }
+        },
+        "type": "object"
+      },
       "pulsight_internal_core_domain_perps.TraderMarkets": {
         "properties": {
           "best": {
@@ -18162,6 +18372,31 @@
           "PerpShort",
           "PerpTheirs"
         ]
+      },
+      "pulsight_internal_core_domain_strategy.PerpVenue": {
+        "enum": [
+          "phoenix",
+          "jupiter",
+          "gmtrade"
+        ],
+        "type": "string",
+        "x-enum-varnames": [
+          "PerpVenuePhoenix",
+          "PerpVenueJupiter",
+          "PerpVenueGMTrade"
+        ]
+      },
+      "pulsight_internal_core_domain_strategy.PerpVenueMarket": {
+        "properties": {
+          "market": {
+            "description": "The symbol, such as `SOL`.",
+            "type": "string"
+          },
+          "venue": {
+            "$ref": "#/components/schemas/pulsight_internal_core_domain_strategy.PerpVenue"
+          }
+        },
+        "type": "object"
       },
       "pulsight_internal_core_domain_strategy.Record": {
         "properties": {
@@ -18866,6 +19101,34 @@
             "description": "Activity",
             "type": "integer"
           },
+          "losing_sells_1d": {
+            "description": "The sells of the last day that lost money in SOL.",
+            "type": "integer"
+          },
+          "losing_sells_1d_usd": {
+            "type": "integer"
+          },
+          "losing_sells_30d": {
+            "description": "The sells of the last 30 days that lost money in SOL.",
+            "type": "integer"
+          },
+          "losing_sells_30d_usd": {
+            "type": "integer"
+          },
+          "losing_sells_7d": {
+            "description": "The sells of the last 7 days that lost money in SOL.",
+            "type": "integer"
+          },
+          "losing_sells_7d_usd": {
+            "type": "integer"
+          },
+          "losing_sells_all": {
+            "description": "Every sell that lost money in SOL.",
+            "type": "integer"
+          },
+          "losing_sells_all_usd": {
+            "type": "integer"
+          },
           "median_buy_count_per_token": {
             "type": "number"
           },
@@ -19177,6 +19440,34 @@
           },
           "wallet_address": {
             "type": "string"
+          },
+          "winning_sells_1d": {
+            "description": "The sells of the last day that made a profit in SOL. The `_usd` fields count them in USD.",
+            "type": "integer"
+          },
+          "winning_sells_1d_usd": {
+            "type": "integer"
+          },
+          "winning_sells_30d": {
+            "description": "The sells of the last 30 days that made a profit in SOL. The `_usd` fields count them in USD.",
+            "type": "integer"
+          },
+          "winning_sells_30d_usd": {
+            "type": "integer"
+          },
+          "winning_sells_7d": {
+            "description": "The sells of the last 7 days that made a profit in SOL. The `_usd` fields count them in USD.",
+            "type": "integer"
+          },
+          "winning_sells_7d_usd": {
+            "type": "integer"
+          },
+          "winning_sells_all": {
+            "description": "Every sell that made a profit in SOL. The `_usd` fields count them in USD.",
+            "type": "integer"
+          },
+          "winning_sells_all_usd": {
+            "type": "integer"
           },
           "winrate_1d": {
             "type": "number"
@@ -19877,7 +20168,7 @@
       "pulsight_internal_core_usecases_backtest.BacktestEstimate": {
         "properties": {
           "credits": {
-            "description": "What the run should cost, in api credits: 10 per token and day, 20 below a one-minute\ntimeframe, doubled when each pool is simulated, and doubled again when the strategy uses an\n`any_trade` block. At least 100, and never more than `credits_hold`.",
+            "description": "What the run should cost, in api credits: 10 per token or perpetual market and day, 20 below\na one-minute timeframe, doubled when each pool is simulated, and doubled again when the\nstrategy uses an `any_trade` block. At least 100, and never more than `credits_hold`.",
             "type": "integer"
           },
           "credits_hold": {
@@ -19885,7 +20176,7 @@
             "type": "integer"
           },
           "estimated_ticks": {
-            "description": "The size of the run in ticks: the candles in the window, times its tokens, times their pools\nwhen each is simulated.",
+            "description": "The size of the run in ticks: the candles in the window, times its tokens or perpetual\nmarkets, times the pools of a token when each is simulated.",
             "type": "integer"
           },
           "max_tick_budget": {
@@ -19897,11 +20188,11 @@
             "type": "integer"
           },
           "mints_count": {
-            "description": "How many tokens the run would have: the ones you listed, or those the strategy's own\nselection finds over the window.",
+            "description": "How many tokens the run would have: the ones you listed, or those the strategy's own\nselection finds over the window. On perpetual markets, how many markets: the ones it picks,\nor those its traders trade over the window.",
             "type": "integer"
           },
           "warnings": {
-            "description": "What to know about the tokens found, such as a selection that stopped at its limit.",
+            "description": "What to know about the tokens or markets found, such as a selection that stopped at its limit.",
             "items": {
               "type": "string"
             },
@@ -20772,6 +21063,14 @@
           },
           "ts": {
             "type": "integer"
+          },
+          "venue": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_strategy.PerpVenue"
+              }
+            ],
+            "description": "The exchange of the market."
           }
         },
         "type": "object"
@@ -20809,6 +21108,14 @@
           },
           "ts": {
             "type": "integer"
+          },
+          "venue": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_strategy.PerpVenue"
+              }
+            ],
+            "description": "The exchange of the market."
           }
         },
         "type": "object"
@@ -20826,7 +21133,9 @@
           "margin_cap",
           "not_enough_margin",
           "over_leverage",
+          "margin_too_small",
           "thin_book",
+          "pool_is_full",
           "price_limit",
           "nothing_to_close"
         ],
@@ -20843,7 +21152,9 @@
           "PerpDeclineMarginCap",
           "PerpDeclineNotEnoughMargin",
           "PerpDeclineOverLeverage",
+          "PerpDeclineMarginTooSmall",
           "PerpDeclineThinBook",
+          "PerpDeclinePoolIsFull",
           "PerpDeclinePriceLimit",
           "PerpDeclineNothingToClose"
         ]
@@ -20907,6 +21218,14 @@
           },
           "size": {
             "type": "number"
+          },
+          "venue": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_strategy.PerpVenue"
+              }
+            ],
+            "description": "The exchange of the market."
           }
         },
         "type": "object"
@@ -21003,6 +21322,14 @@
           "usd": {
             "description": "The size of the order in dollars.",
             "type": "number"
+          },
+          "venue": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/pulsight_internal_core_domain_strategy.PerpVenue"
+              }
+            ],
+            "description": "The exchange of the market."
           }
         },
         "type": "object"
@@ -21069,6 +21396,13 @@
           },
           "lost": {
             "type": "integer"
+          },
+          "markets": {
+            "description": "The markets it traded: the ones you picked, or the ones your traders traded in the period.",
+            "items": {
+              "$ref": "#/components/schemas/pulsight_internal_core_domain_strategy.PerpVenueMarket"
+            },
+            "type": "array"
           },
           "max_drawdown_pct": {
             "type": "number"
@@ -21272,7 +21606,7 @@
             "type": "string"
           },
           "markets": {
-            "description": "The perpetual markets it played. Absent on tokens.",
+            "description": "The perpetual markets it played, each named once whatever its exchanges. Absent on tokens.",
             "items": {
               "type": "string"
             },
@@ -21899,6 +22233,34 @@
           "last_active_timestamp": {
             "type": "integer"
           },
+          "losing_sells_1d": {
+            "description": "The sells of the last day that lost money in SOL.",
+            "type": "integer"
+          },
+          "losing_sells_1d_usd": {
+            "type": "integer"
+          },
+          "losing_sells_30d": {
+            "description": "The sells of the last 30 days that lost money in SOL.",
+            "type": "integer"
+          },
+          "losing_sells_30d_usd": {
+            "type": "integer"
+          },
+          "losing_sells_7d": {
+            "description": "The sells of the last 7 days that lost money in SOL.",
+            "type": "integer"
+          },
+          "losing_sells_7d_usd": {
+            "type": "integer"
+          },
+          "losing_sells_all": {
+            "description": "Every sell that lost money in SOL.",
+            "type": "integer"
+          },
+          "losing_sells_all_usd": {
+            "type": "integer"
+          },
           "median_buy_count_per_token": {
             "type": "number"
           },
@@ -22289,6 +22651,34 @@
           },
           "wallet_address": {
             "type": "string"
+          },
+          "winning_sells_1d": {
+            "description": "The sells of the last day that made a profit in SOL. The `_usd` fields count them in USD.",
+            "type": "integer"
+          },
+          "winning_sells_1d_usd": {
+            "type": "integer"
+          },
+          "winning_sells_30d": {
+            "description": "The sells of the last 30 days that made a profit in SOL. The `_usd` fields count them in USD.",
+            "type": "integer"
+          },
+          "winning_sells_30d_usd": {
+            "type": "integer"
+          },
+          "winning_sells_7d": {
+            "description": "The sells of the last 7 days that made a profit in SOL. The `_usd` fields count them in USD.",
+            "type": "integer"
+          },
+          "winning_sells_7d_usd": {
+            "type": "integer"
+          },
+          "winning_sells_all": {
+            "description": "Every sell that made a profit in SOL. The `_usd` fields count them in USD.",
+            "type": "integer"
+          },
+          "winning_sells_all_usd": {
+            "type": "integer"
           },
           "winrate_1d": {
             "type": "number"
